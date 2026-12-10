@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- /radar/segunda-mano, /radar/segunda-mano/busquedas y /radar/segunda-mano/busqueda/<id> (controllers/web.py): todo se gestiona desde
+     aquí (sin backend). Marco y CSS comunes: conectores.web_pagina (.cx-*). -->
+<odoo>
+    <template id="web_segunda_articulo" name="Segunda mano: fila de artículo">
+        <li t-att-class="'cx-fila' + ('' if a.visto else ' cx-nuevo') + ('' if a.cumple else ' cx-hecho')">
+            <img t-if="a.imagen_url" t-att-src="a.imagen_url" alt="" loading="lazy" referrerpolicy="no-referrer"/>
+            <div class="cx-fila-principal">
+                <a t-attf-href="/radar/segunda-mano/abrir/#{a.id}" target="_blank" rel="noopener" t-out="a.name"/>
+                <small>
+                    <t t-out="nombre_plataforma.get(a.plataforma)"/>
+                    <t t-if="a.estado_texto"> · <t t-out="a.estado_texto"/></t>
+                    <t t-if="a.ubicacion"> · 📍 <t t-out="a.ubicacion"/></t>
+                    <t t-if="con_busqueda"> · 🔎 <t t-out="a.busqueda_id.name"/></t> · <t t-out="fecha(a.create_date, True)"/>
+                </small>
+                <small t-if="not a.cumple and a.motivo_descartado" class="cx-ambar" t-out="'Descartado: ' + a.motivo_descartado"/>
+            </div>
+            <span t-if="not a.visto and a.cumple" class="cx-etiqueta cx-verde">Nuevo</span>
+            <span class="cx-importe" t-out="euros(a.precio)"/>
+            <form t-if="a.cumple" t-attf-action="/radar/segunda-mano/articulo/#{a.id}/borrar" method="post" class="cx-en-linea">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input type="hidden" name="volver" t-att-value="aqui"/>
+                <button type="submit" class="cx-boton cx-boton-mini cx-boton-borde" title="No me interesa: no vuelve a salir">✕ Quitar</button>
+            </form>
+        </li>
+    </template>
+
+    <!-- Orden de un listado (controllers/segunda_mano.py: _listado); al cambiarlo se vuelve a la primera página -->
+    <template id="web_segunda_orden" name="Segunda mano: orden">
+        <form t-att-action="actual" method="get" class="cx-formulario mb-2">
+            <label>Ordenar por
+                <select name="orden" onchange="this.form.submit()">
+                    <option t-foreach="ordenes" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="(orden == o[0]) or None"/>
+                </select></label>
+            <noscript><button type="submit" class="cx-boton cx-boton-borde">Aplicar</button></noscript>
+        </form>
+    </template>
+
+    <!-- Campos de una búsqueda (b vacío = alta) -->
+    <template id="web_segunda_campos" name="Segunda mano: campos de búsqueda">
+        <label class="cx-ancho">Qué buscas <input type="text" name="name" required="" maxlength="200" placeholder="bicicleta carretera talla 54" t-att-value="b and b.name or None"/></label>
+        <label>Plataforma
+            <select name="plataforma">
+                <option t-foreach="plataformas" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="((b and b.plataforma or 'ambas') == o[0]) or None"/>
+            </select></label>
+        <label>Precio mínimo (€) <input type="text" name="precio_min" inputmode="decimal" t-att-value="b and decimal_campo(b.precio_min) or None"/></label>
+        <label>Precio máximo (€) <input type="text" name="precio_max" inputmode="decimal" t-att-value="b and decimal_campo(b.precio_max) or None"/></label>
+        <label>Estado mínimo
+            <select name="estado">
+                <option t-foreach="estados" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="((b and b.estado or 'cualquiera') == o[0]) or None"/>
+            </select></label>
+        <label>Revisar
+            <select name="frecuencia">
+                <option t-foreach="frecuencias" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="((b and b.frecuencia or '30') == o[0]) or None"/>
+            </select></label>
+        <label>Resultados por plataforma
+            <select name="limite">
+                <option t-foreach="limites" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="((b and b.limite or '40') == o[0]) or None"/>
+            </select></label>
+        <label class="cx-ancho">Excluir palabras (separadas por comas) <input type="text" name="excluir" maxlength="300" placeholder="roto, piezas, caja vacía" t-att-value="b and b.excluir or None"/></label>
+        <label class="cx-casilla"><input type="checkbox" name="todas_palabras" value="1" t-att-checked="(not b or b.todas_palabras) or None"/> Todas las palabras en el título</label>
+        <label class="cx-casilla"><input type="checkbox" name="incluir_reservados" value="1" t-att-checked="(b and b.incluir_reservados) or None"/> Avisar de reservados</label>
+        <label class="cx-casilla"><input type="checkbox" name="avisar" value="1" t-att-checked="(not b or b.avisar) or None"/> Avisar por Telegram</label>
+        <label class="cx-casilla"><input type="checkbox" name="activa" value="1" t-att-checked="(not b or b.activa) or None"/> Activa</label>
+    </template>
+
+    <template id="web_segunda_mano" name="Segunda mano: página web">
+        <t t-call="conectores.web_pagina" titulo="'Segunda mano'" acento="'#13c1ac'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s búsquedas activas · %s artículos sin ver' % (len(busquedas), sum(busquedas.mapped('nuevos_count')))">
+            <section class="cx-bloque" id="articulos">
+                <h2>Artículos</h2>
+                <t t-if="articulos" t-call="radar.web_segunda_orden"/>
+                <form t-if="sin_ver" action="/radar/segunda-mano/vistos" method="post" class="mb-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="volver" t-att-value="aqui"/>
+                    <button type="submit" class="cx-boton cx-boton-borde cx-boton-mini">Marcar todo como visto</button>
+                </form>
+                <ul t-if="articulos" class="cx-lista">
+                    <t t-foreach="articulos" t-as="a"><t t-call="radar.web_segunda_articulo" a="a" con_busqueda="True"/></t>
+                </ul>
+                <t t-if="articulos" t-call="conectores.web_paginador" pag="pag"/>
+                <p t-else="" class="cx-vacio">Todavía no se ha encontrado nada. <a href="/radar/segunda-mano/busquedas">Crea o revisa tus búsquedas</a>.</p>
+            </section>
+        </t>
+    </template>
+
+    <template id="web_segunda_busquedas" name="Segunda mano: búsquedas">
+        <t t-call="conectores.web_pagina" titulo="'Búsquedas'" acento="'#13c1ac'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s activas de %s' % (len(busquedas.filtered('activa')), len(busquedas))">
+            <details class="cx-bloque" t-att-open="(not busquedas) or None">
+                <summary>➕ Nueva búsqueda</summary>
+                <p class="cx-suave">La primera revisión solo guarda lo que ya hay (no avisa); después, te aviso de cada artículo nuevo que cumpla el filtro.</p>
+                <form action="/radar/segunda-mano/busqueda/nueva" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-call="radar.web_segunda_campos" b="False"/>
+                    <button type="submit" class="cx-boton">Guardar búsqueda</button>
+                </form>
+            </details>
+            <section class="cx-bloque">
+                <ul t-if="busquedas" class="cx-lista">
+                    <li t-foreach="busquedas" t-as="b" t-att-class="'cx-fila' + ('' if b.activa else ' cx-hecho')">
+                        <div class="cx-fila-principal">
+                            <a t-attf-href="/radar/segunda-mano/busqueda/#{b.id}" t-out="b.name"/>
+                            <small>
+                                <t t-out="dict(plataformas)[b.plataforma]"/>
+                                <t t-if="b.precio_min or b.precio_max"> · <t t-out="euros(b.precio_min, 0)"/> – <t t-out="b.precio_max and euros(b.precio_max, 0) or '∞'"/></t>
+                                · <t t-out="b.ultima_revision and 'revisada el ' + fecha(b.ultima_revision, True) or 'sin revisar todavía'"/>
+                            </small>
+                            <small t-if="b.ultimo_error" class="cx-rojo" t-out="b.ultimo_error"/>
+                        </div>
+                        <span t-if="b.nuevos_count" class="cx-etiqueta cx-verde" t-out="'%s sin ver' % b.nuevos_count"/>
+                        <span class="cx-etiqueta" t-out="'%s artículos' % b.articulo_count"/>
+                        <t t-call="conectores.web_accion" accion="'/radar/segunda-mano/busqueda/%s/activar' % b.id" nombre="'activa'"
+                           valor="'0' if b.activa else '1'" texto="'⏸ Pausar' if b.activa else '▶ Activar'" clase="'cx-boton-borde'"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">No hay búsquedas guardadas.</p>
+            </section>
+        </t>
+    </template>
+
+    <template id="web_segunda_busqueda" name="Segunda mano: una búsqueda">
+        <t t-call="conectores.web_pagina" titulo="b.name" acento="'#13c1ac'" pestanas="pestanas + [(actual, 'Esta búsqueda')]" actual="actual"
+           subtitulo="'%s · %s que cumplen · %s descartados%s' % (dict(plataformas)[b.plataforma], pag['total'], pag_no['total'], '' if b.activa else ' · en pausa')">
+            <section class="cx-bloque">
+                <div class="cx-acciones">
+                    <t t-call="conectores.web_accion" accion="'/radar/segunda-mano/busqueda/%s/revisar' % b.id" texto="'🔄 Revisar ya'"
+                       nombre="'volver'" valor="aqui"/>
+                    <form t-attf-action="/radar/segunda-mano/busqueda/#{b.id}/activar" method="post" class="cx-en-linea">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="volver" t-att-value="aqui"/>
+                        <input type="hidden" name="activa" t-att-value="'0' if b.activa else '1'"/>
+                        <button type="submit" class="cx-boton cx-boton-mini cx-boton-borde" t-out="'⏸ Pausar' if b.activa else '▶ Activar'"/>
+                    </form>
+                    <form t-if="b.nuevos_count" action="/radar/segunda-mano/vistos" method="post" class="cx-en-linea">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="volver" t-att-value="aqui"/>
+                        <input type="hidden" name="busqueda_id" t-att-value="b.id"/>
+                        <button type="submit" class="cx-boton cx-boton-mini cx-boton-borde">Marcar como vistos</button>
+                    </form>
+                </div>
+                <p class="cx-suave mt-2"><t t-out="b.ultima_revision and 'Revisada el ' + fecha(b.ultima_revision, True) or 'Sin revisar todavía'"/><t t-if="b.activa and b.proxima_revision"> · próxima: <t t-out="fecha(b.proxima_revision, True)"/></t></p>
+                <p t-if="b.ultimo_error" class="cx-rojo" t-out="b.ultimo_error"/>
+            </section>
+            <details class="cx-bloque">
+                <summary>✏️ Editar la búsqueda</summary>
+                <form t-attf-action="/radar/segunda-mano/busqueda/#{b.id}/editar" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="volver" t-att-value="aqui"/>
+                    <t t-call="radar.web_segunda_campos" b="b"/>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                </form>
+                <t t-call="conectores.web_borrar" accion="'/radar/segunda-mano/busqueda/%s/borrar' % b.id"/>
+            </details>
+            <section class="cx-bloque" id="articulos">
+                <h2>Cumplen el filtro</h2>
+                <t t-if="cumplen or descartados" t-call="radar.web_segunda_orden"/>
+                <ul t-if="cumplen" class="cx-lista">
+                    <t t-foreach="cumplen" t-as="a"><t t-call="radar.web_segunda_articulo" a="a" con_busqueda="False"/></t>
+                </ul>
+                <p t-else="" class="cx-vacio">Nada todavía.</p>
+                <t t-call="conectores.web_paginador" pag="pag"/>
+            </section>
+            <details t-if="descartados" class="cx-bloque" id="descartados" t-att-open="pag_no['elegida'] or None">
+                <summary>Descartados (<t t-out="pag_no['total']"/>)</summary>
+                <ul class="cx-lista">
+                    <t t-foreach="descartados" t-as="a"><t t-call="radar.web_segunda_articulo" a="a" con_busqueda="False"/></t>
+                </ul>
+                <t t-call="conectores.web_paginador" pag="pag_no"/>
+            </details>
+        </t>
+    </template>
+</odoo>

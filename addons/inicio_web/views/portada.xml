@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Panel de inicio (reloj, saludo, cielo de Madrid y tarjetas) en la portada y en cada apartado (/personal, /juegos).
+     Portada: se añade dentro del t-call a website.layout de website.homepage, sin depender del #wrap
+     (zona editable): si alguien lo borra con el editor, la portada no se rompe. El CSS pone el panel primero
+     (.ini-app con order -1) y lo que se arrastre al #wrap sale debajo. Datos: website.inicio_datos() (models/website.py);
+     /personal y /juegos los piden con seccion=<clave> (valor de render ini_seccion, que llega a los t-call).
+     CSS bajo .ini-app (static/src/css/portada.css); reloj, saludo, cielo y foco de las tarjetas en static/src/js/portada.js. -->
+<odoo>
+    <!-- Casillas de «Personalizar menú», con sus subniveles (website.inicio_menu); también en /mi-menu -->
+    <template id="menu_arbol" name="Personalizar menú: casillas">
+        <ul class="ini-arbol">
+            <li t-foreach="entradas" t-as="m">
+                <label t-if="m['url']">
+                    <input type="checkbox" name="visible" t-att-value="m['url']" t-att-checked="not m['oculto'] or None"/>
+                    <span t-out="m['nombre']"/>
+                </label>
+                <span t-else="" class="ini-rama" t-out="m['nombre']"/>
+                <t t-if="m['hijas']" t-call="inicio_web.menu_arbol" entradas="m['hijas']"/>
+            </li>
+        </ul>
+    </template>
+
+    <template id="panel" name="Panel de inicio">
+        <t t-set="ini" t-value="website.inicio_datos(seccion=ini_seccion or False)"/>
+        <section class="ini-app" t-att-data-seccion="ini_seccion or None">
+            <details t-if="ini['menu']" class="ini-ajustes">
+                <summary title="Personalizar menú"><span>Personalizar menú</span></summary>
+                <form action="/inicio/menu" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <p>Elige qué quieres ver en el menú de arriba y aquí (solo para ti; los permisos no cambian).</p>
+                    <t t-call="inicio_web.menu_arbol" entradas="ini['menu']"/>
+                    <div class="ini-guardar"><button type="submit" class="ini-boton">Guardar</button></div>
+                </form>
+            </details>
+            <div class="ini-contenido">
+                <header class="ini-cabecera">
+                    <div class="ini-reloj" data-ini-reloj="1" t-out="ini['hora']"/>
+                    <div class="ini-texto">
+                        <p t-if="ini['seccion']" class="ini-seccion">
+                            <a href="/">Inicio</a> › <span t-out="ini['seccion']"/>
+                        </p>
+                        <p class="ini-fecha" data-ini-fecha="1" t-out="ini['fecha']"/>
+                        <h1 class="ini-saludo">
+                            <span data-ini-saludo="1" t-out="ini['saludo']"/><t t-if="ini['nombre']">,
+                            <em t-out="ini['nombre']"/></t>
+                        </h1>
+                        <!-- El cielo de ahora en Madrid: lo rellena portada.js (pintarCielo) -->
+                        <p class="ini-titular" data-ini-cielo="titular"/>
+                        <div class="ini-cielo" data-ini-cielo="arco"/>
+                        <p class="ini-luz" data-ini-cielo="luz"/>
+                    </div>
+                </header>
+
+                <div t-if="ini['publico'] and not ini['seccion']" class="ini-aviso">
+                    <p>Esto es un rincón privado. Si tienes cuenta, entra para ver tus cosas.</p>
+                    <a class="ini-boton" href="/web/login?redirect=/">Entrar</a>
+                </div>
+
+                <div class="ini-tarjetas" t-if="ini['tarjetas']">
+                    <t t-foreach="ini['tarjetas']" t-as="t">
+                        <div t-attf-class="ini-tarjeta ini-#{t['clave']}">
+                            <div t-if="t.get('fondo')" class="ini-imagen" t-attf-style="background-image: url('#{t['fondo']}')"/>
+                            <a class="ini-enlace" t-att-href="t['url']" t-att-aria-label="t['titulo']"/>
+                            <span class="ini-marca" t-out="t['marca']"/>
+                            <h2 t-out="t['titulo']"/>
+                            <p t-attf-class="ini-dato #{t.get('tono') and 'ini-' + t['tono'] or ''}" t-out="t['dato']"/>
+                            <div t-if="t.get('semana')" class="ini-semana">
+                                <span t-foreach="t['semana']" t-as="d"
+                                      t-attf-class="#{'hecho' if d['hecho'] else ''} #{'hoy' if d['hoy'] else ''}"
+                                      t-out="d['letra']"/>
+                            </div>
+                            <t t-if="t.get('extra')">
+                                <a t-if="t.get('extra_url')" class="ini-extra" t-att-href="t['extra_url']">
+                                    <t t-out="t['extra']"/> →</a>
+                                <p t-else="" class="ini-extra" t-out="t['extra']"/>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="portada" inherit_id="website.homepage" name="Portada: panel de inicio">
+        <xpath expr="//t[@t-call='website.layout']" position="inside">
+            <t t-call="inicio_web.panel"/>
+        </xpath>
+    </template>
+
+    <!-- Apartados (/personal, /juegos; SECCIONES en models/website.py): el mismo panel con sus apps -->
+    <template id="seccion" name="Apartado del sitio">
+        <t t-call="website.layout">
+            <t t-call="inicio_web.panel"/>
+            <div id="wrap" class="oe_structure oe_empty"/>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Acceso a Radar (Ajustes → Usuarios): solo quien tenga «Usuario» ve la app, la web /radar y sus datos (precios,
+     segunda mano y conciertos). Dani lo tiene al instalar. -->
+<odoo>
+    <record id="module_category" model="ir.module.category">
+        <field name="name">Radar</field>
+        <field name="sequence">73</field>
+    </record>
+
+    <record id="privilege" model="res.groups.privilege">
+        <field name="name">Radar</field>
+        <field name="description">Precios de tiendas online, búsquedas de segunda mano y conciertos, con avisos por Telegram.</field>
+        <field name="category_id" ref="module_category"/>
+    </record>
+
+    <record id="group_user" model="res.groups">
+        <field name="name">Usuario</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

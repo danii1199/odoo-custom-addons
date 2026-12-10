@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marco común de las páginas web de los módulos de automatización (/coche, /radar,
+     /cuotas). Se llama con atributos (un t-set dentro del t-call no llega aquí):
+     <t t-call="conectores.web_pagina" titulo="'…'" subtitulo="'…'" acento="'#…'" pestanas="[(url, texto)…]" actual="url">…</t>
+     Una app con varias partes (p. ej. radar: Precios, Segunda mano, Conciertos) pasa además, como valores de render
+     desde su controlador, `secciones` = [(url, texto)…] y `seccion` (la actual): salen como pestañas de la app encima
+     del título; `pestanas` quedan como las de dentro de cada parte.
+     Todo se gestiona desde aquí (norma del usuario): sin enlaces al backend. El aviso (?aviso=… tras un POST) y
+     `es_admin` los pintan los valores comunes (controllers/web.py: valores()).
+     CSS bajo .cx-app (static/src/css/web.css, en web.assets_frontend). -->
+<odoo>
+    <template id="web_pagina" name="Automatización: marco de página">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container my-4">
+                    <!-- data-app («coche», «radar-precios», «economia-cuotas-envios»…): color de las fichas (web.css) y fondo de la
+                         página (inicio_web, fondos.css) -->
+                    <div class="cx-app" t-att-data-app="'-'.join(request.httprequest.path.strip('/').split('/')[:3])" t-attf-style="--cx-acento: #{acento or '#8f7bff'}">
+                        <nav t-if="secciones" class="cx-secciones" aria-label="Partes de la app">
+                            <a t-foreach="secciones" t-as="s" t-att-href="s[0]" t-out="s[1]"
+                               t-att-class="s[0] == seccion and 'cx-activa' or None"
+                               t-att-aria-current="s[0] == seccion and 'page' or None"/>
+                        </nav>
+                        <header class="cx-cabecera">
+                            <div>
+                                <h1 t-out="titulo"/>
+                                <p t-if="subtitulo" class="cx-suave" t-out="subtitulo"/>
+                            </div>
+                            <a t-if="es_admin" class="cx-boton cx-boton-borde cx-boton-mini" href="/ajustes-automatizacion">⚙ Ajustes</a>
+                        </header>
+                        <nav t-if="pestanas" class="cx-pestanas" aria-label="Secciones">
+                            <a t-foreach="pestanas" t-as="p" t-att-href="p[0]" t-out="p[1]"
+                               t-att-class="p[0] == actual and 'cx-activa' or None"
+                               t-att-aria-current="p[0] == actual and 'page' or None"/>
+                        </nav>
+                        <p t-if="aviso" class="cx-aviso" role="status" t-out="aviso"/>
+                        <t t-out="0"/>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Botón de borrar (POST con confirmación): <t t-call="conectores.web_borrar" accion="'/…/borrar'"/> -->
+    <template id="web_borrar" name="Automatización: botón de borrar">
+        <form t-att-action="accion" method="post" class="cx-en-linea"
+              onsubmit="return confirm('¿Seguro que quieres borrarlo? No se puede deshacer.')">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <button type="submit" class="cx-boton cx-boton-mini cx-boton-peligro" t-out="texto or '🗑 Borrar'"/>
+        </form>
+    </template>
+
+    <!-- Paginador: <t t-call="conectores.web_paginador" pag="pag"/>, con pag = paginar(…) de controllers/web.py. No sale
+         si todo cabe en una página. -->
+    <template id="web_paginador" name="Automatización: paginador">
+        <nav t-if="pag['paginas'] &gt; 1" class="cx-paginador" aria-label="Páginas">
+            <a t-if="pag['anterior']" t-att-href="pag['anterior']" rel="prev" aria-label="Página anterior">‹</a>
+            <span t-else="" class="cx-apagado" aria-hidden="true">‹</span>
+            <t t-foreach="pag['numeros']" t-as="n">
+                <span t-if="not n[1]" class="cx-hueco" aria-hidden="true">…</span>
+                <a t-else="" t-att-href="n[1]" t-out="n[0]" t-attf-aria-label="Página #{n[0]}"
+                   t-att-class="'cx-activa' if n[0] == pag['pagina'] else ('cx-vecina' if n[0] not in (1, pag['paginas']) else None)"
+                   t-att-aria-current="n[0] == pag['pagina'] and 'page' or None"/>
+            </t>
+            <a t-if="pag['siguiente']" t-att-href="pag['siguiente']" rel="next" aria-label="Página siguiente">›</a>
+            <span t-else="" class="cx-apagado" aria-hidden="true">›</span>
+            <small t-out="'%s–%s de %s' % (pag['desde'], pag['hasta'], pag['total'])"/>
+        </nav>
+    </template>
+
+    <!-- Formulario POST de un solo botón: <t t-call="conectores.web_accion" accion="'…'" texto="'…'" clase="'…'"/>; con
+         `volver_a`, manda además la página a la que volver -->
+    <template id="web_accion" name="Automatización: botón de acción">
+        <form t-att-action="accion" method="post" class="cx-en-linea">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input t-if="nombre" type="hidden" t-att-name="nombre" t-att-value="valor"/>
+            <input t-if="volver_a" type="hidden" name="volver" t-att-value="volver_a"/>
+            <button type="submit" t-att-class="'cx-boton cx-boton-mini ' + (clase or '')" t-out="texto"/>
+        </form>
+    </template>
+
+    <!-- /ajustes-automatizacion (controllers/ajustes.py): solo administradores. -->
+    <template id="web_ajustes" name="Automatización: ajustes">
+        <t t-call="conectores.web_pagina" titulo="'Ajustes de automatización'" acento="'#8f7bff'"
+           subtitulo="'Telegram, worker, n8n y los ajustes de cada app'">
+            <section class="cx-bloque">
+                <h2>📨 Envíos</h2>
+                <p class="cx-suave">Apagados, esta base no manda nada a Telegram ni a n8n (para bases de pruebas).</p>
+                <form action="/ajustes-automatizacion/envios" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="cx-casilla"><input type="checkbox" name="envios_activos" value="1" t-att-checked="envios_activos or None"/> Envíos activos</label>
+                    <button type="submit" class="cx-boton">Guardar</button>
+                </form>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>✈️ Telegram</h2>
+                <p class="cx-suave">El webhook va a <code t-out="base_url + '/conectores/telegram'"/>. Para saber tu chat id, escribe /start al bot.</p>
+                <div class="cx-acciones">
+                    <t t-call="conectores.web_accion" accion="'/ajustes-automatizacion/telegram/webhook'" texto="'Registrar webhook'"/>
+                    <t t-call="conectores.web_accion" accion="'/ajustes-automatizacion/telegram/prueba'" texto="'Enviar prueba'" clase="'cx-boton-borde'"/>
+                </div>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>🔌 Servicios</h2>
+                <ul class="cx-lista">
+                    <li class="cx-fila">
+                        <div class="cx-fila-principal"><span>Worker de navegador</span><small t-out="worker[1]"/></div>
+                        <span t-att-class="'cx-etiqueta ' + (worker[0] and 'cx-verde' or 'cx-rojo')" t-out="worker[0] and '✅ Responde' or '❌ No responde'"/>
+                    </li>
+                    <li class="cx-fila">
+                        <div class="cx-fila-principal"><span>n8n</span><small t-out="n8n[1]"/></div>
+                        <span t-att-class="'cx-etiqueta ' + (n8n[0] and 'cx-verde' or 'cx-rojo')" t-out="n8n[0] and '✅ Responde' or '❌ No responde'"/>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>🔑 Configuración del despliegue</h2>
+                <p class="cx-suave">Los secretos no se ven ni se cambian desde la web: vienen de variables de entorno del servidor.</p>
+                <ul class="cx-lista">
+                    <li t-foreach="secretos" t-as="s" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="s[0]"/></div>
+                        <span t-att-class="'cx-etiqueta ' + (s[1] and 'cx-verde' or 'cx-rojo')" t-out="s[1] and 'Configurado' or 'Falta'"/>
+                    </li>
+                </ul>
+            </section>
+
+            <div id="cx_ajustes_modulos"/>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Backend sencillo de Economía (el uso normal es la web /economia: el usuario nunca debería necesitar esto). -->
+<odoo>
+    <record id="view_cuenta_list" model="ir.ui.view">
+        <field name="name">economia.cuenta.list</field>
+        <field name="model">economia.cuenta</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="banco"/>
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="modo" readonly="1"/>
+                <field name="iban"/>
+                <field name="saldo" sum="Total"/>
+                <field name="saldo_fecha" readonly="1"/>
+                <field name="incluir"/>
+                <field name="activa"/>
+                <field name="ultimo_error" readonly="1" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_conexion_list" model="ir.ui.view">
+        <field name="name">economia.conexion.list</field>
+        <field name="model">economia.conexion</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="estado"/>
+                <field name="valido_hasta"/>
+                <field name="ultimo_error"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_movimiento_list" model="ir.ui.view">
+        <field name="name">economia.movimiento.list</field>
+        <field name="model">economia.movimiento</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="fecha"/>
+                <field name="cuenta_id"/>
+                <field name="concepto"/>
+                <field name="contraparte" optional="hide"/>
+                <field name="categoria_id"/>
+                <field name="importe" sum="Total"/>
+                <field name="tipo" optional="hide"/>
+                <field name="origen" readonly="1" optional="hide"/>
+                <field name="recibo_id" optional="hide"/>
+                <field name="nota" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_movimiento_search" model="ir.ui.view">
+        <field name="name">economia.movimiento.search</field>
+        <field name="model">economia.movimiento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="concepto"/>
+                <field name="contraparte"/>
+                <field name="categoria_id"/>
+                <field name="cuenta_id"/>
+                <filter name="gastos" string="Gastos" domain="[('tipo', '=', 'gasto')]"/>
+                <filter name="ingresos" string="Ingresos" domain="[('tipo', '=', 'ingreso')]"/>
+                <filter name="sin_categoria" string="Sin categoría" domain="[('categoria_id', '=', False)]"/>
+                <filter name="por_mes" string="Mes" context="{'group_by': 'fecha:month'}"/>
+                <filter name="por_categoria" string="Categoría" context="{'group_by': 'categoria_id'}"/>
+                <filter name="por_banco" string="Banco" context="{'group_by': 'banco'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="view_categoria_list" model="ir.ui.view">
+        <field name="name">economia.categoria.list</field>
+        <field name="model">economia.categoria</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="icono"/>
+                <field name="name"/>
+                <field name="tipo"/>
+                <field name="presupuesto"/>
+                <field name="activa"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_regla_list" model="ir.ui.view">
+        <field name="name">economia.regla.list</field>
+        <field name="model">economia.regla</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="texto"/>
+                <field name="categoria_id"/>
+                <field name="sentido"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_recibo_list" model="ir.ui.view">
+        <field name="name">economia.recibo.list</field>
+        <field name="model">economia.recibo</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="importe"/>
+                <field name="periodo"/>
+                <field name="proxima_fecha"/>
+                <field name="categoria_id"/>
+                <field name="cuenta_id"/>
+                <field name="patron"/>
+                <field name="aviso_dias" optional="hide"/>
+                <field name="mensual" sum="Al mes"/>
+                <field name="activo"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cuentas" model="ir.actions.act_window">
+        <field name="name">Cuentas</field>
+        <field name="res_model">economia.cuenta</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <record id="action_conexiones" model="ir.actions.act_window">
+        <field name="name">Bancos conectados</field>
+        <field name="res_model">economia.conexion</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_movimientos" model="ir.actions.act_window">
+        <field name="name">Movimientos</field>
+        <field name="res_model">economia.movimiento</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_categorias" model="ir.actions.act_window">
+        <field name="name">Categorías</field>
+        <field name="res_model">economia.categoria</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <record id="action_reglas" model="ir.actions.act_window">
+        <field name="name">Reglas</field>
+        <field name="res_model">economia.regla</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_recibos" model="ir.actions.act_window">
+        <field name="name">Recibos</field>
+        <field name="res_model">economia.recibo</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

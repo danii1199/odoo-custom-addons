@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- /radar/precios y /radar/precios/<id> (controllers/web.py): todo se gestiona desde aquí (sin backend).
+     Marco y CSS comunes: conectores.web_pagina (.cx-*). -->
+<odoo>
+    <!-- Campos de un producto (p vacío = alta) -->
+    <template id="web_precios_campos" name="Precios: campos del producto">
+        <label class="cx-ancho">URL del producto
+            <input type="url" name="url" required="" inputmode="url" placeholder="https://…" t-att-value="p and p.url or None"/></label>
+        <label>Precio objetivo (€) <input type="text" name="precio_objetivo" required="" inputmode="decimal" t-att-value="p and decimal_campo(p.precio_objetivo) or None"/></label>
+        <label>Revisar
+            <select name="frecuencia">
+                <option t-foreach="frecuencias" t-as="f" t-att-value="f[0]" t-out="f[1]"
+                        t-att-selected="((p and p.frecuencia or '3') == f[0]) or None"/>
+            </select></label>
+        <label>Nombre (opcional) <input type="text" name="name" maxlength="200" placeholder="El título de la página" t-att-value="p and p.name or None"/></label>
+    </template>
+
+    <template id="web_precios_fila" name="Precios: fila de producto">
+        <li t-att-class="'cx-fila' + (p.en_objetivo and ' cx-nuevo' or '') + ('' if p.activo else ' cx-hecho')">
+            <div class="cx-fila-principal">
+                <a t-attf-href="/radar/precios/#{p.id}" t-out="p.name or p.url"/>
+                <small>
+                    <t t-out="p.tienda or 'tienda por saber'"/> · objetivo <t t-out="euros(p.precio_objetivo)"/>
+                    <t t-if="p.minimo_30d"> · mínimo 30 días <t t-out="euros(p.minimo_30d)"/></t>
+                    <t t-if="bajadas and p in bajadas"> · ayer <t t-out="euros(bajadas[p])"/></t>
+                </small>
+                <small t-if="p.ultimo_error" class="cx-rojo" t-out="p.ultimo_error"/>
+                <small t-elif="p.analisis" t-out="p.analisis"/>
+            </div>
+            <span t-if="bajadas and p in bajadas" class="cx-etiqueta cx-verde">▼ hoy</span>
+            <span t-if="p.en_objetivo" class="cx-etiqueta cx-verde">En objetivo</span>
+            <span t-elif="p.precio_actual and not p.disponible" class="cx-etiqueta cx-ambar">¿Sin stock?</span>
+            <span t-if="not p.activo" class="cx-etiqueta">En pausa</span>
+            <span class="cx-importe" t-out="p.precio_actual and euros(p.precio_actual) or '—'"/>
+            <div class="cx-acciones">
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-att-href="p.url" target="_blank" rel="noopener noreferrer">Tienda ↗</a>
+                <t t-call="conectores.web_accion" accion="'/radar/precios/%s/activar' % p.id" nombre="'activo'"
+                   valor="'0' if p.activo else '1'" texto="'⏸ Pausar' if p.activo else '▶ Activar'" clase="'cx-boton-borde'" volver_a="aqui"/>
+            </div>
+        </li>
+    </template>
+
+    <template id="web_precios" name="Precios: página web">
+        <t t-call="conectores.web_pagina" titulo="'Precios'" acento="'#f5a524'"
+           subtitulo="'%s vigilados · %s en objetivo · %s bajan hoy' % (len(productos), len(productos.filtered('en_objetivo')), len(bajadas))">
+            <details class="cx-bloque" t-att-open="(not productos and not pausados) or None">
+                <summary>➕ Vigilar un producto</summary>
+                <p class="cx-suave">Pega la dirección del producto en la tienda y el precio al que quieres que te avise.</p>
+                <form action="/radar/precios/nuevo" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-call="radar.web_precios_campos" p="False"/>
+                    <button type="submit" class="cx-boton">Vigilar</button>
+                </form>
+            </details>
+            <section class="cx-bloque" id="productos">
+                <ul t-if="productos" class="cx-lista">
+                    <t t-foreach="productos[pag['offset']:pag['hasta']]" t-as="p"><t t-call="radar.web_precios_fila" p="p"/></t>
+                </ul>
+                <p t-else="" class="cx-vacio">No hay productos vigilados todavía.</p>
+                <t t-call="conectores.web_paginador" pag="pag"/>
+            </section>
+            <details t-if="pausados" class="cx-bloque" id="pausados" t-att-open="pag_pau['elegida'] or None">
+                <summary>En pausa (<t t-out="len(pausados)"/>)</summary>
+                <ul class="cx-lista">
+                    <t t-foreach="pausados[pag_pau['offset']:pag_pau['hasta']]" t-as="p"><t t-call="radar.web_precios_fila" p="p" bajadas="False"/></t>
+                </ul>
+                <t t-call="conectores.web_paginador" pag="pag_pau"/>
+            </details>
+        </t>
+    </template>
+
+    <template id="web_precios_producto" name="Precios: producto">
+        <t t-call="conectores.web_pagina" titulo="p.name or 'Producto'" acento="'#f5a524'"
+           pestanas="[('/radar/precios', '← Todos'), ('/radar/precios/%s' % p.id, 'Este producto')]" actual="'/radar/precios/%s' % p.id"
+           subtitulo="'%s · objetivo %s%s' % (p.tienda or 'tienda por saber', euros(p.precio_objetivo), '' if p.activo else ' · en pausa')">
+            <section class="cx-cifras">
+                <div class="cx-cifra"><strong t-out="p.precio_actual and euros(p.precio_actual) or '—'"/><span>ahora</span></div>
+                <div class="cx-cifra"><strong t-out="euros(p.precio_objetivo)"/><span>objetivo</span></div>
+                <div class="cx-cifra"><strong t-out="p.precio_minimo and euros(p.precio_minimo) or '—'"/><span>mínimo visto</span></div>
+                <div class="cx-cifra"><strong t-out="p.precio_maximo and euros(p.precio_maximo) or '—'"/><span>máximo visto</span></div>
+            </section>
+            <p t-if="p.ultimo_error" class="cx-aviso" t-out="'Último error: ' + p.ultimo_error"/>
+            <p t-elif="p.analisis" class="cx-suave" t-out="p.analisis"/>
+            <section class="cx-bloque">
+                <div class="cx-acciones">
+                    <a class="cx-boton cx-boton-borde cx-boton-mini" t-att-href="p.url" target="_blank" rel="noopener noreferrer">Abrir en la tienda ↗</a>
+                    <t t-call="conectores.web_accion" accion="'/radar/precios/%s/revisar' % p.id" texto="'🔄 Revisar ya'"
+                       nombre="'volver'" valor="'/radar/precios/%s' % p.id"/>
+                    <form t-attf-action="/radar/precios/#{p.id}/activar" method="post" class="cx-en-linea">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="volver" t-att-value="'/radar/precios/%s' % p.id"/>
+                        <input type="hidden" name="activo" t-att-value="'0' if p.activo else '1'"/>
+                        <button type="submit" class="cx-boton cx-boton-mini cx-boton-borde" t-out="'⏸ Pausar' if p.activo else '▶ Activar'"/>
+                    </form>
+                </div>
+                <p class="cx-suave mt-2">
+                    <t t-if="p.ultima_revision">Revisado el <t t-out="fecha(p.ultima_revision, True)"/></t><t t-else="">Sin revisar todavía</t>
+                    <t t-if="p.activo and p.proxima_revision"> · próxima revisión: <t t-out="fecha(p.proxima_revision, True)"/></t>
+                </p>
+            </section>
+            <section class="cx-bloque">
+                <h2>📈 Histórico (mínimo de cada día)</h2>
+                <t t-if="grafico" t-out="grafico"/>
+                <ul t-if="historico" class="cx-lista">
+                    <li t-foreach="historico[:60]" t-as="h" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="fecha(h.fecha)"/>
+                            <small t-if="h.precio_min != h.precio_max">entre <t t-out="euros(h.precio_min)"/> y <t t-out="euros(h.precio_max)"/></small></div>
+                        <span class="cx-importe" t-out="euros(h.precio)"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Aún no hay histórico: se apunta un precio cada día que se revisa.</p>
+            </section>
+            <details class="cx-bloque">
+                <summary>✏️ Editar</summary>
+                <form t-attf-action="/radar/precios/#{p.id}/editar" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="volver" t-att-value="'/radar/precios/%s' % p.id"/>
+                    <t t-call="radar.web_precios_campos" p="p"/>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                </form>
+                <t t-call="conectores.web_borrar" accion="'/radar/precios/%s/borrar' % p.id"/>
+            </details>
+        </t>
+    </template>
+</odoo>

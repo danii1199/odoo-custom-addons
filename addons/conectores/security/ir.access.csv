@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_panel_admin,Conectores: panel (administradores),conectores.panel,base.group_system,crud,

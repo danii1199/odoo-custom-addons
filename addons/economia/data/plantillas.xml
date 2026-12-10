@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos que se eligen al azar (anti-bloqueo: que no salga siempre el mismo). Editables en Cuotas → Plantillas. -->
+<odoo noupdate="1">
+    <record id="param_max_envios_dia" model="ir.config_parameter">
+        <field name="key">cuotas_compartidas.max_envios_dia</field>
+        <field name="value">15</field>
+    </record>
+
+    <record id="plantilla_primer_1" model="cuota.plantilla">
+        <field name="name">Primer aviso 1</field><field name="tipo">primer_aviso</field>
+        <field name="texto">¡Hola {nombre}! 👋 Ya toca la cuota de {servicio} de {mes}: {importe}. Cuando puedas, hazme un Bizum {bizum}. ¡Gracias!</field>
+    </record>
+    <record id="plantilla_primer_2" model="cuota.plantilla">
+        <field name="name">Primer aviso 2</field><field name="tipo">primer_aviso</field>
+        <field name="texto">Buenas {nombre} 😊 Te paso lo de {servicio} de {mes}: son {importe}. El Bizum, {bizum}.</field>
+    </record>
+    <record id="plantilla_primer_3" model="cuota.plantilla">
+        <field name="name">Primer aviso 3</field><field name="tipo">primer_aviso</field>
+        <field name="texto">Hey {nombre}, nuevo mes de {servicio} 🎶 Tu parte de {mes} es {importe}. Bizum {bizum} cuando te venga bien.</field>
+    </record>
+    <record id="plantilla_primer_4" model="cuota.plantilla">
+        <field name="name">Primer aviso 4</field><field name="tipo">primer_aviso</field>
+        <field name="texto">Hola {nombre}! Recordatorio mensual de {servicio}: {importe} ({mes}). Puedes mandarlo por Bizum {bizum} 🙌</field>
+    </record>
+
+    <record id="plantilla_record_1" model="cuota.plantilla">
+        <field name="name">Recordatorio 1</field><field name="tipo">recordatorio</field>
+        <field name="texto">Hola {nombre}, te recuerdo lo de {servicio} ({importe}, {mes}). Bizum {bizum}. ¡Gracias! 🙏</field>
+    </record>
+    <record id="plantilla_record_2" model="cuota.plantilla">
+        <field name="name">Recordatorio 2</field><field name="tipo">recordatorio</field>
+        <field name="texto">{nombre}, ¿te acuerdas de la cuota de {servicio}? Son {importe} de {mes}. Bizum {bizum} 😉</field>
+    </record>
+    <record id="plantilla_record_3" model="cuota.plantilla">
+        <field name="name">Recordatorio 3</field><field name="tipo">recordatorio</field>
+        <field name="texto">Buenas {nombre}! Sigue pendiente {servicio} de {mes} ({importe}). Cuando puedas, Bizum {bizum}.</field>
+    </record>
+    <record id="plantilla_record_4" model="cuota.plantilla">
+        <field name="name">Recordatorio 4</field><field name="tipo">recordatorio</field>
+        <field name="texto">Hola {nombre} 👋 Un toque por lo de {servicio}: {importe} ({mes}), hace {dias} días. Bizum {bizum}.</field>
+    </record>
+    <record id="plantilla_record_5" model="cuota.plantilla">
+        <field name="name">Recordatorio 5</field><field name="tipo">recordatorio</field>
+        <field name="texto">{nombre}, perdona la insistencia 😅 Me falta tu parte de {servicio} ({importe}, {mes}). Bizum {bizum}.</field>
+    </record>
+</odoo>

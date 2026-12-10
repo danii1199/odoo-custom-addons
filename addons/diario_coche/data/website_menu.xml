@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Coche» en el menú del sitio, solo para quien tenga el grupo (conectores). -->
+<odoo>
+    <function model="website.menu" name="conectores_entrada_web" eval="['/coche', 'Coche', 52, 'diario_coche.group_user']"/>
+</odoo>

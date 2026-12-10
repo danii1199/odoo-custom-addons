@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_suscripcion_list" model="ir.ui.view">
+        <field name="name">cuota.suscripcion.list</field>
+        <field name="model">cuota.suscripcion</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not activa">
+                <field name="activa" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="importe_total"/>
+                <field name="dia_cobro"/>
+                <field name="pendiente_total" decoration-danger="pendiente_total &gt; 0"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_suscripcion_form" model="ir.ui.view">
+        <field name="name">cuota.suscripcion.form</field>
+        <field name="model">cuota.suscripcion</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generar_mes" type="object" string="Generar cuotas de este mes ya" invisible="not id"
+                            confirm="Se crean las cuotas que falten de este mes y sale el primer WhatsApp a cada uno. ¿Seguro?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Spotify Familiar"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="importe_total"/>
+                            <field name="dia_cobro"/>
+                            <field name="datos_bizum" placeholder="al 600 000 000 (Dani)"/>
+                        </group>
+                        <group>
+                            <field name="activa"/>
+                            <field name="pendiente_total"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Participantes" name="participantes">
+                            <field name="participante_ids">
+                                <list editable="bottom" decoration-muted="not activo">
+                                    <field name="name"/>
+                                    <field name="telefono" placeholder="34600000000"/>
+                                    <field name="importe" sum="Total"/>
+                                    <field name="activo" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cuotas" name="cuotas">
+                            <field name="cuota_ids" readonly="1">
+                                <list decoration-success="estado == 'pagado'" decoration-danger="detenida">
+                                    <field name="mes"/>
+                                    <field name="participante_id"/>
+                                    <field name="importe"/>
+                                    <field name="estado" widget="badge" decoration-success="estado == 'pagado'" decoration-warning="estado == 'pendiente'"/>
+                                    <field name="recordatorios"/>
+                                    <field name="detenida" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <field name="notas" placeholder="Notas…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cuota_list" model="ir.ui.view">
+        <field name="name">cuota.mensual.list</field>
+        <field name="model">cuota.mensual</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-success="estado == 'pagado'" decoration-danger="detenida">
+                <field name="mes"/>
+                <field name="suscripcion_id"/>
+                <field name="participante_id"/>
+                <field name="importe" sum="Total"/>
+                <field name="estado" widget="badge" decoration-success="estado == 'pagado'" decoration-warning="estado == 'pendiente'"/>
+                <field name="recordatorios"/>
+                <field name="ultimo_envio" optional="show"/>
+                <field name="fecha_pago" optional="hide"/>
+                <field name="detenida" column_invisible="1"/>
+                <button name="action_marcar_pagado" type="object" string="Marcar como pagado" icon="fa-check"
+                        class="btn-success" invisible="estado != 'pendiente'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_cuota_form" model="ir.ui.view">
+        <field name="name">cuota.mensual.form</field>
+        <field name="model">cuota.mensual</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_marcar_pagado" type="object" string="Marcar como pagado" class="btn-success"
+                            invisible="estado != 'pendiente'"/>
+                    <button name="action_reanudar" type="object" string="Reanudar recordatorios"
+                            invisible="not detenida or estado != 'pendiente'"/>
+                    <field name="estado" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Recordatorios parados" bg_color="text-bg-danger" invisible="not detenida"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="suscripcion_id"/>
+                            <field name="participante_id"/>
+                            <field name="telefono"/>
+                            <field name="mes"/>
+                            <field name="importe"/>
+                        </group>
+                        <group>
+                            <field name="recordatorios"/>
+                            <field name="ultimo_envio"/>
+                            <field name="fecha_pago"/>
+                            <field name="detenida"/>
+                        </group>
+                    </group>
+                    <field name="envio_ids">
+                        <list>
+                            <field name="fecha"/>
+                            <field name="tipo"/>
+                            <field name="resultado"/>
+                            <field name="texto"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_cuota_search" model="ir.ui.view">
+        <field name="name">cuota.mensual.search</field>
+        <field name="model">cuota.mensual</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="participante_id"/>
+                <field name="suscripcion_id"/>
+                <filter name="pendientes" string="Pendientes" domain="[('estado', '=', 'pendiente')]"/>
+                <filter name="pagadas" string="Pagadas" domain="[('estado', '=', 'pagado')]"/>
+                <filter name="paradas" string="Recordatorios parados" domain="[('detenida', '=', True)]"/>
+                <group>
+                    <filter name="g_mes" string="Mes" context="{'group_by': 'mes:month'}"/>
+                    <filter name="g_participante" string="Participante" context="{'group_by': 'participante_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_plantilla_list" model="ir.ui.view">
+        <field name="name">cuota.plantilla.list</field>
+        <field name="model">cuota.plantilla</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="not activa">
+                <field name="activa" widget="boolean_toggle"/>
+                <field name="tipo"/>
+                <field name="name"/>
+                <field name="texto"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_envio_list" model="ir.ui.view">
+        <field name="name">cuota.envio.list</field>
+        <field name="model">cuota.envio</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="resultado == 'error'">
+                <field name="fecha"/>
+                <field name="cuota_id"/>
+                <field name="tipo"/>
+                <field name="resultado"/>
+                <field name="texto"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cuotas" model="ir.actions.act_window">
+        <field name="name">Cuotas</field>
+        <field name="res_model">cuota.mensual</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_pendientes': 1}</field>
+    </record>
+    <record id="action_suscripciones" model="ir.actions.act_window">
+        <field name="name">Suscripciones</field>
+        <field name="res_model">cuota.suscripcion</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Añade una suscripción compartida</p>
+            <p>Con sus participantes, teléfono y cuota: el día de cobro les llega el WhatsApp con el Bizum.</p></field>
+    </record>
+    <record id="action_plantillas" model="ir.actions.act_window">
+        <field name="name">Plantillas de WhatsApp</field>
+        <field name="res_model">cuota.plantilla</field>
+        <field name="view_mode">list</field>
+    </record>
+    <record id="action_envios" model="ir.actions.act_window">
+        <field name="name">WhatsApp enviados</field>
+        <field name="res_model">cuota.envio</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

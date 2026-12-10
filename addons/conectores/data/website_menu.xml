@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Ajustes» (/ajustes-automatizacion) en el menú del sitio, el último y solo para administradores. -->
+<odoo>
+    <function model="website.menu" name="conectores_entrada_web" eval="['/ajustes-automatizacion', 'Ajustes', 99, 'base.group_system']"/>
+</odoo>

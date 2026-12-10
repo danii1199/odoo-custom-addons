@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Momento del día en html[data-momento] (amanecer, dia, atardecer, noche) para el fondo del sitio (fondos.css).
+     En línea y en el <head> para que la página no se pinte primero de noche y luego cambie. `iniSol(fecha)` da a qué
+     hora sale y se pone el sol en Madrid ese día (fórmula solar habitual, con un minuto o dos de error); también la
+     usa el cielo de la portada (portada.js). -->
+<odoo>
+    <template id="momento" inherit_id="website.layout" name="Fondo según la hora">
+        <xpath expr="//head" position="inside">
+            <script type="text/javascript">
+                (function () {
+                    var R = Math.PI / 180, HORA = 36e5;
+                    window.iniSol = function (d) {
+                        var dia = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+                        var n = (dia - Date.UTC(d.getFullYear(), 0, 0)) / 864e5, b = 2 * Math.PI * (n - 81) / 364;
+                        var decl = Math.asin(0.39795 * Math.cos(0.98563 * R * (n - 173) + 1.914 * R * Math.sin(0.98563 * R * (n - 2))));
+                        var ecuacion = 9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
+                        var arco = Math.acos((Math.sin(-0.833 * R) - Math.sin(40.42 * R) * Math.sin(decl)) / (Math.cos(40.42 * R) * Math.cos(decl)));
+                        var mediodia = dia + (12 + 3.7 / 15 - ecuacion / 60) * HORA, medio = arco / R / 15 * HORA;
+                        return {sale: new Date(mediodia - medio), pone: new Date(mediodia + medio)};
+                    };
+                    function momento() {
+                        var d = new Date(), sol = window.iniSol(d), m = "noche";
+                        var sale = (d - sol.sale) / HORA, pone = (d - sol.pone) / HORA;
+                        if (sale &gt;= -0.75 &amp;&amp; sale &lt; 1.25) m = "amanecer";
+                        else if (sale &gt;= 1.25 &amp;&amp; pone &lt; -1.25) m = "dia";
+                        else if (pone &gt;= -1.25 &amp;&amp; pone &lt; 0.75) m = "atardecer";
+                        document.documentElement.dataset.momento = m;
+                    }
+                    momento();
+                    setInterval(momento, 300000);
+                })();
+            </script>
+        </xpath>
+    </template>
+</odoo>

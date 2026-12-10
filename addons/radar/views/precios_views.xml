@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_producto_list" model="ir.ui.view">
+        <field name="name">precio.producto.list</field>
+        <field name="model">precio.producto</field>
+        <field name="arch" type="xml">
+            <list decoration-success="en_objetivo" decoration-muted="not activo" decoration-danger="ultimo_error">
+                <field name="activo" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="tienda"/>
+                <field name="precio_actual"/>
+                <field name="precio_objetivo"/>
+                <field name="minimo_30d" optional="show"/>
+                <field name="analisis" optional="show"/>
+                <field name="ultima_revision" optional="hide"/>
+                <field name="ultimo_error" optional="hide"/>
+                <field name="en_objetivo" column_invisible="1"/>
+                <button name="action_revisar" type="object" icon="fa-refresh" title="Revisar ahora"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_producto_form" model="ir.ui.view">
+        <field name="name">precio.producto.form</field>
+        <field name="model">precio.producto</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_revisar" type="object" string="Revisar ahora" class="btn-primary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="¡En objetivo!" bg_color="text-bg-success" invisible="not en_objetivo"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="(se rellena con el título de la página)"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="url" widget="url" placeholder="https://www.amazon.es/dp/…"/>
+                            <field name="precio_objetivo"/>
+                            <field name="frecuencia"/>
+                            <field name="activo"/>
+                        </group>
+                        <group>
+                            <field name="precio_actual"/>
+                            <field name="tienda"/>
+                            <field name="disponible"/>
+                            <field name="ultima_revision"/>
+                            <field name="ultimo_error" invisible="not ultimo_error" class="text-danger"/>
+                        </group>
+                    </group>
+                    <group string="¿Bajada real?">
+                        <group>
+                            <field name="analisis" nolabel="1" colspan="2"/>
+                        </group>
+                        <group>
+                            <field name="minimo_30d"/>
+                            <field name="precio_minimo"/>
+                            <field name="precio_maximo"/>
+                            <field name="avisado"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Histórico" name="historico">
+                            <field name="historico_ids">
+                                <list create="0" edit="0">
+                                    <field name="fecha"/>
+                                    <field name="precio"/>
+                                    <field name="precio_min"/>
+                                    <field name="precio_max"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_historico_graph" model="ir.ui.view">
+        <field name="name">precio.historico.graph</field>
+        <field name="model">precio.historico</field>
+        <field name="arch" type="xml">
+            <graph type="line" sample="1">
+                <field name="fecha" interval="day"/>
+                <field name="producto_id" type="row"/>
+                <field name="precio_min" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_historico_list" model="ir.ui.view">
+        <field name="name">precio.historico.list</field>
+        <field name="model">precio.historico</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="fecha"/>
+                <field name="producto_id"/>
+                <field name="precio"/>
+                <field name="precio_min"/>
+                <field name="precio_max"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_productos" model="ir.actions.act_window">
+        <field name="name">Productos</field>
+        <field name="res_model">precio.producto</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Pega la URL de un producto</p>
+            <p>Con un precio objetivo: te aviso por Telegram en cuanto lo iguale o baje, y te digo si la bajada es real.</p></field>
+    </record>
+    <record id="action_historico" model="ir.actions.act_window">
+        <field name="name">Gráfica de precios</field>
+        <field name="res_model">precio.historico</field>
+        <field name="view_mode">graph,list</field>
+    </record>
+</odoo>

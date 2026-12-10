@@ -1,0 +1,27 @@
+/* Radar: un fondo por apartado (2026-12-10). Dibujos de static/src/fondos/, que genera scripts/fondos.py; las variables --fz-*
+   las pinta inicio_web (fondos.css) y --cx-panel es el color de las fichas. De menos a más concreto: gana la última. */
+.cx-app[data-app^=radar] { --cx-radio: 14px; }
+/* Precios: etiquetas de rebaja y códigos de barras */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-precios]) {
+    --fz-base: #94470f; --fz-barra: #63300b; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/precios.svg"); }
+.cx-app[data-app^=radar-precios] { --cx-panel: #5e2c08; }
+/* Segunda mano, artículos: el mercadillo */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-segunda-mano]) {
+    --fz-base: #0d5450; --fz-barra: #083c39; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/segunda-mano.svg"); }
+.cx-app[data-app^=radar-segunda-mano] { --cx-panel: #0a3f3c; }
+/* Búsquedas (la lista y cada una): lupas entre trastos */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-segunda-mano-busqueda]) {
+    --fz-base: #0f4a5a; --fz-barra: #0a3440; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/busquedas.svg"); }
+.cx-app[data-app^=radar-segunda-mano-busqueda] { --cx-panel: #0b3946; }
+/* Conciertos, eventos: el escenario y el público */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-conciertos]) {
+    --fz-base: #6f1c48; --fz-barra: #4d1131; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/conciertos.svg"); }
+.cx-app[data-app^=radar-conciertos] { --cx-panel: #4a1030; }
+/* Artistas: discos, micrófonos y guitarras */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-conciertos-artistas]) {
+    --fz-base: #572a66; --fz-barra: #3c1c48; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/artistas.svg"); }
+.cx-app[data-app^=radar-conciertos-artistas] { --cx-panel: #3b1c47; }
+/* Fuentes: las entradas de cada tienda */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=radar-conciertos-fuentes]) {
+    --fz-base: #45204f; --fz-barra: #2f1537; --fz-posicion: center; --fz-imagen: url("/radar/static/src/fondos/fuentes.svg"); }
+.cx-app[data-app^=radar-conciertos-fuentes] { --cx-panel: #2f1538; }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Economía» en el menú del sitio, solo para quien tenga el grupo (conectores). A Dani le sale dentro de «Personal»
+     (inicio_web). -->
+<odoo>
+    <function model="website.menu" name="conectores_entrada_web" eval="['/economia', 'Economía', 58, 'economia.group_user']"/>
+</odoo>

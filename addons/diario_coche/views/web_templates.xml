@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- /coche, /coche/repostajes, /coche/mantenimiento y /coche/vehiculos (controllers/web.py). Todo se gestiona desde
+     aquí (sin backend). Marco y CSS comunes: conectores.web_pagina (.cx-*). -->
+<odoo>
+    <!-- Campos de un repostaje (r vacío = alta) -->
+    <template id="web_campos_repostaje" name="Coche: campos de repostaje">
+        <label>Km del cuentakilómetros
+            <input type="number" name="km" inputmode="numeric" required="" min="1" t-att-value="r and r.km or None"
+                   t-att-placeholder="not r and vehiculo.km_actuales or None"/></label>
+        <label>Litros <input type="text" name="litros" inputmode="decimal" t-att-value="r and decimal_campo(r.litros) or None"/></label>
+        <label>Importe (€) <input type="text" name="importe" inputmode="decimal" t-att-value="r and decimal_campo(r.importe) or None"/></label>
+        <label>€/litro <input type="text" name="precio_litro" inputmode="decimal" t-att-value="r and decimal_campo(r.precio_litro, 3) or None"/></label>
+        <label>Fecha <input type="date" name="fecha" t-att-value="r and r.fecha or hoy"/></label>
+        <label>Gasolinera <input type="text" name="gasolinera" maxlength="100" t-att-value="r and r.gasolinera or None"/></label>
+        <label class="cx-casilla"><input type="checkbox" name="lleno" value="1" t-att-checked="(not r or r.lleno) or None"/> Depósito lleno</label>
+    </template>
+
+    <!-- Campos de un mantenimiento (m vacío = alta) -->
+    <template id="web_campos_mantenimiento" name="Coche: campos de mantenimiento">
+        <label>Tipo
+            <select name="tipo_id" required="">
+                <option t-foreach="tipos" t-as="t" t-att-value="t.id" t-att-selected="(m and m.tipo_id == t) or None"
+                        t-out="'%s %s' % (t.icono or '', t.name)"/>
+            </select></label>
+        <label>Hecho el <input type="date" name="fecha" required="" t-att-value="m and m.fecha or hoy"/></label>
+        <label>Km <input type="number" name="km" inputmode="numeric" min="0" t-att-value="m and m.km or (not m and vehiculo.km_actuales) or None"/></label>
+        <label>Importe (€) <input type="text" name="importe" inputmode="decimal" t-att-value="m and decimal_campo(m.importe) or None"/></label>
+        <label>Taller / compañía <input type="text" name="taller" maxlength="100" t-att-value="m and m.taller or None"/></label>
+        <t t-if="m">
+            <label>Próxima (fecha) <input type="date" name="proxima_fecha" t-att-value="m.proxima_fecha or None"/></label>
+            <label>Próxima (km) <input type="number" name="proximo_km" inputmode="numeric" min="0" t-att-value="m.proximo_km or None"/></label>
+        </t>
+        <label class="cx-ancho">Factura o póliza (PDF o foto)
+            <input type="file" name="adjunto" accept="application/pdf,image/*"/></label>
+        <label class="cx-ancho">Notas <textarea name="notas" maxlength="2000" t-out="m and m.notas or ''"/></label>
+    </template>
+
+    <template id="web_coche" name="Coche: página web">
+        <t t-call="conectores.web_pagina" titulo="'Coche'" acento="'#3fa7ff'" pestanas="pestanas" actual="actual"
+           subtitulo="vehiculo and ' · '.join(x for x in [vehiculo.name, vehiculo.matricula] if x) or 'Sin coche todavía'">
+            <p t-if="not vehiculo" class="cx-vacio cx-bloque">Aún no hay coche: <a href="/coche/vehiculos">añádelo en «Vehículos»</a>.</p>
+            <t t-else="">
+                <section class="cx-cifras">
+                    <div class="cx-cifra">
+                        <strong t-out="ultimo_tramo and numero(ultimo_tramo.consumo) or '—'"/>
+                        <span>L/100 km (último lleno)</span>
+                    </div>
+                    <div class="cx-cifra">
+                        <strong t-out="ultimo_tramo and euros(ultimo_tramo.coste_km, 3) or '—'"/>
+                        <span>por km (último lleno)</span>
+                    </div>
+                    <div class="cx-cifra">
+                        <strong t-out="vehiculo.consumo_medio and numero(vehiculo.consumo_medio) or '—'"/>
+                        <span>L/100 km de media</span>
+                    </div>
+                    <div class="cx-cifra">
+                        <strong t-out="numero(vehiculo.km_actuales, 0)"/>
+                        <span>km</span>
+                    </div>
+                </section>
+
+                <section class="cx-bloque">
+                    <h2>Próximos mantenimientos</h2>
+                    <ul t-if="mantenimientos" class="cx-lista">
+                        <li t-foreach="mantenimientos" t-as="m" class="cx-fila">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="m.tipo_id.icono"/> <t t-out="m.tipo_id.name"/></span>
+                                <small t-out="m.resumen_proximo"/>
+                            </div>
+                            <span t-att-class="'cx-etiqueta ' + {'vencido': 'cx-rojo', 'proximo': 'cx-ambar'}.get(m.estado_aviso, 'cx-verde')"
+                                  t-out="{'vencido': 'Vencido', 'proximo': 'Próximo'}.get(m.estado_aviso, 'Al día')"/>
+                            <form t-if="m.estado_aviso != 'ok'" t-attf-action="/coche/mantenimiento/#{m.id}/hecho" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="volver" t-att-value="actual"/>
+                                <button type="submit" class="cx-boton cx-boton-mini">✅ Hecho hoy</button>
+                            </form>
+                        </li>
+                    </ul>
+                    <p t-else="" class="cx-vacio">Sin mantenimientos con próxima fecha o km. <a t-att-href="'/coche/mantenimiento' + sufijo">Apunta el último de cada tipo</a>.</p>
+                </section>
+
+                <section class="cx-bloque">
+                    <h2>⛽ Añadir repostaje</h2>
+                    <p class="cx-suave">Con dos de litros, importe y precio por litro basta.</p>
+                    <form action="/coche/repostaje" method="post" class="cx-formulario">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="vehiculo_id" t-att-value="vehiculo.id"/>
+                        <input type="hidden" name="volver" t-att-value="actual"/>
+                        <t t-call="diario_coche.web_campos_repostaje" r="False"/>
+                        <button type="submit" class="cx-boton">Guardar repostaje</button>
+                    </form>
+                </section>
+
+                <section t-if="grafico" class="cx-bloque">
+                    <h2>📈 Consumo (L/100 km)</h2>
+                    <t t-out="grafico"/>
+                </section>
+
+                <section t-if="repostajes" class="cx-bloque">
+                    <h2>Últimos repostajes</h2>
+                    <ul class="cx-lista">
+                        <li t-foreach="repostajes" t-as="r" class="cx-fila">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="fecha(r.fecha)"/> · <t t-out="numero(r.km, 0)"/> km</span>
+                                <small><t t-out="numero(r.litros)"/> L a <t t-out="euros(r.precio_litro, 3)"/><t t-if="r.gasolinera"> · <t t-out="r.gasolinera"/></t><t t-if="not r.lleno"> · parcial</t></small>
+                            </div>
+                            <span t-if="r.consumo" class="cx-etiqueta" t-out="numero(r.consumo) + ' L/100'"/>
+                            <span class="cx-importe" t-out="euros(r.importe)"/>
+                        </li>
+                    </ul>
+                    <p class="cx-suave mt-2"><a t-att-href="'/coche/repostajes' + sufijo">Ver todos, editar o borrar →</a></p>
+                </section>
+            </t>
+        </t>
+    </template>
+
+    <template id="web_repostajes" name="Coche: repostajes">
+        <t t-call="conectores.web_pagina" titulo="'Repostajes'" acento="'#3fa7ff'" pestanas="pestanas" actual="actual"
+           subtitulo="vehiculo and '%s · %s repostajes · %s en combustible' % (vehiculo.name, len(repostajes), euros(vehiculo.gasto_combustible)) or 'Sin coche todavía'">
+            <p t-if="not vehiculo" class="cx-vacio cx-bloque">Aún no hay coche: <a href="/coche/vehiculos">añádelo en «Vehículos»</a>.</p>
+            <t t-else="">
+                <section t-if="grafico" class="cx-bloque">
+                    <h2>📈 Consumo de lleno a lleno</h2>
+                    <t t-out="grafico"/>
+                    <p class="cx-suave">Media: <t t-out="numero(vehiculo.consumo_medio)"/> L/100 km · <t t-out="euros(vehiculo.coste_km_medio, 3)"/> por km</p>
+                </section>
+                <details class="cx-bloque">
+                    <summary>⛽ Añadir repostaje</summary>
+                    <form action="/coche/repostaje" method="post" class="cx-formulario">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="vehiculo_id" t-att-value="vehiculo.id"/>
+                        <input type="hidden" name="volver" t-att-value="actual"/>
+                        <t t-call="diario_coche.web_campos_repostaje" r="False"/>
+                        <button type="submit" class="cx-boton">Guardar repostaje</button>
+                    </form>
+                </details>
+                <section class="cx-bloque">
+                    <h2>Histórico</h2>
+                    <ul t-if="repostajes" class="cx-lista">
+                        <li t-foreach="repostajes" t-as="r" class="cx-fila">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="fecha(r.fecha)"/> · <t t-out="numero(r.km, 0)"/> km</span>
+                                <small><t t-out="numero(r.litros)"/> L a <t t-out="euros(r.precio_litro, 3)"/><t t-if="r.gasolinera"> · <t t-out="r.gasolinera"/></t><t t-if="not r.lleno"> · parcial</t><t t-if="r.km_recorridos"> · <t t-out="numero(r.km_recorridos, 0)"/> km de tramo</t></small>
+                            </div>
+                            <span t-if="r.consumo" class="cx-etiqueta" t-out="numero(r.consumo) + ' L/100'"/>
+                            <span class="cx-importe" t-out="euros(r.importe)"/>
+                            <details class="cx-editar">
+                                <summary>✏️ Editar</summary>
+                                <form t-attf-action="/coche/repostaje/#{r.id}" method="post" class="cx-formulario">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="volver" t-att-value="actual"/>
+                                    <t t-call="diario_coche.web_campos_repostaje" r="r"/>
+                                    <div class="cx-acciones">
+                                        <button type="submit" class="cx-boton">Guardar</button>
+                                    </div>
+                                </form>
+                                <t t-call="conectores.web_borrar" accion="'/coche/repostaje/%s/borrar?volver=%s' % (r.id, actual)"/>
+                            </details>
+                        </li>
+                    </ul>
+                    <p t-else="" class="cx-vacio">Todavía no hay repostajes.</p>
+                </section>
+            </t>
+        </t>
+    </template>
+
+    <template id="web_mantenimiento" name="Coche: mantenimiento">
+        <t t-call="conectores.web_pagina" titulo="'Mantenimiento'" acento="'#3fa7ff'" pestanas="pestanas" actual="actual"
+           subtitulo="vehiculo and '%s · %s km · %s en mantenimiento' % (vehiculo.name, numero(vehiculo.km_actuales, 0), euros(vehiculo.gasto_mantenimiento)) or 'Sin coche todavía'">
+            <p t-if="not vehiculo" class="cx-vacio cx-bloque">Aún no hay coche: <a href="/coche/vehiculos">añádelo en «Vehículos»</a>.</p>
+            <t t-else="">
+                <section class="cx-bloque">
+                    <h2>Estado por tipo</h2>
+                    <ul t-if="vigentes" class="cx-lista">
+                        <li t-foreach="vigentes" t-as="m" class="cx-fila">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="m.tipo_id.icono"/> <t t-out="m.tipo_id.name"/></span>
+                                <small>Último: <t t-out="fecha(m.fecha)"/><t t-if="m.km"> a <t t-out="numero(m.km, 0)"/> km</t> · próximo: <t t-out="m.resumen_proximo"/></small>
+                            </div>
+                            <span t-att-class="'cx-etiqueta ' + {'vencido': 'cx-rojo', 'proximo': 'cx-ambar'}.get(m.estado_aviso, 'cx-verde')"
+                                  t-out="{'vencido': 'Vencido', 'proximo': 'Próximo'}.get(m.estado_aviso, 'Al día')"/>
+                            <t t-call="conectores.web_accion" accion="'/coche/mantenimiento/%s/hecho' % m.id" texto="'✅ Hecho hoy'"
+                               nombre="'volver'" valor="actual"/>
+                        </li>
+                    </ul>
+                    <p t-else="" class="cx-vacio">Apunta el último mantenimiento de cada tipo para saber cuándo toca el siguiente.</p>
+                </section>
+
+                <details class="cx-bloque" t-att-open="(not historial) or None">
+                    <summary>➕ Apuntar un mantenimiento</summary>
+                    <form action="/coche/mantenimiento/nuevo" method="post" enctype="multipart/form-data" class="cx-formulario">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="vehiculo_id" t-att-value="vehiculo.id"/>
+                        <input type="hidden" name="volver" t-att-value="actual"/>
+                        <t t-call="diario_coche.web_campos_mantenimiento" m="False"/>
+                        <button type="submit" class="cx-boton">Guardar</button>
+                    </form>
+                </details>
+
+                <section class="cx-bloque">
+                    <h2>Historial</h2>
+                    <ul t-if="historial" class="cx-lista">
+                        <li t-foreach="historial" t-as="m" t-att-class="'cx-fila' + ('' if m.vigente else ' cx-hecho')">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="m.tipo_id.icono"/> <t t-out="m.tipo_id.name"/> · <t t-out="fecha(m.fecha)"/></span>
+                                <small><t t-if="m.km"><t t-out="numero(m.km, 0)"/> km</t><t t-if="m.taller"> · <t t-out="m.taller"/></t><t t-if="m.notas"> · <t t-out="m.notas"/></t></small>
+                            </div>
+                            <span t-if="m.importe" class="cx-importe" t-out="euros(m.importe)"/>
+                            <a t-if="m.adjunto" class="cx-boton cx-boton-borde cx-boton-mini"
+                               t-attf-href="/web/content/coche.mantenimiento/#{m.id}/adjunto?download=1&amp;filename_field=adjunto_nombre">📎 Documento</a>
+                            <details class="cx-editar">
+                                <summary>✏️ Editar</summary>
+                                <form t-attf-action="/coche/mantenimiento/#{m.id}" method="post" enctype="multipart/form-data" class="cx-formulario">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="volver" t-att-value="actual"/>
+                                    <t t-call="diario_coche.web_campos_mantenimiento" m="m"/>
+                                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                                </form>
+                                <t t-call="conectores.web_borrar" accion="'/coche/mantenimiento/%s/borrar?volver=%s' % (m.id, actual)"/>
+                            </details>
+                        </li>
+                    </ul>
+                    <p t-else="" class="cx-vacio">Sin mantenimientos apuntados.</p>
+                </section>
+
+                <section class="cx-bloque">
+                    <h2>🔧 Tipos de mantenimiento</h2>
+                    <p class="cx-suave">Cada cuántos km y/o meses toca (0 = no cuenta). Te aviso 30 días o 1.000 km antes.</p>
+                    <ul class="cx-lista">
+                        <li t-foreach="tipos" t-as="t" class="cx-fila">
+                            <div class="cx-fila-principal">
+                                <span><t t-out="t.icono"/> <t t-out="t.name"/></span>
+                                <small><t t-out="t.intervalo_km and 'cada %s km' % numero(t.intervalo_km, 0) or ''"/><t t-if="t.intervalo_km and t.intervalo_meses"> o </t><t t-out="t.intervalo_meses and 'cada %s meses' % t.intervalo_meses or ''"/><t t-if="not t.intervalo_km and not t.intervalo_meses">sin intervalo</t></small>
+                            </div>
+                            <details class="cx-editar">
+                                <summary>✏️ Editar</summary>
+                                <form t-attf-action="/coche/tipo/#{t.id}" method="post" class="cx-formulario">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="volver" t-att-value="actual"/>
+                                    <label>Nombre <input type="text" name="name" required="" maxlength="100" t-att-value="t.name"/></label>
+                                    <label>Icono <input type="text" name="icono" maxlength="8" t-att-value="t.icono"/></label>
+                                    <label>Cada (km) <input type="number" name="intervalo_km" min="0" inputmode="numeric" t-att-value="t.intervalo_km"/></label>
+                                    <label>Cada (meses) <input type="number" name="intervalo_meses" min="0" inputmode="numeric" t-att-value="t.intervalo_meses"/></label>
+                                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                                </form>
+                                <t t-call="conectores.web_borrar" accion="'/coche/tipo/%s/borrar?volver=%s' % (t.id, actual)"/>
+                            </details>
+                        </li>
+                    </ul>
+                    <details class="cx-editar mt-2">
+                        <summary>➕ Nuevo tipo</summary>
+                        <form action="/coche/tipo" method="post" class="cx-formulario">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="volver" t-att-value="actual"/>
+                            <label>Nombre <input type="text" name="name" required="" maxlength="100"/></label>
+                            <label>Icono <input type="text" name="icono" maxlength="8" value="🔧"/></label>
+                            <label>Cada (km) <input type="number" name="intervalo_km" min="0" inputmode="numeric"/></label>
+                            <label>Cada (meses) <input type="number" name="intervalo_meses" min="0" inputmode="numeric"/></label>
+                            <div class="cx-acciones"><button type="submit" class="cx-boton">Añadir</button></div>
+                        </form>
+                    </details>
+                </section>
+            </t>
+        </t>
+    </template>
+
+    <!-- Campos de un vehículo (v vacío = alta) -->
+    <template id="web_campos_vehiculo" name="Coche: campos de vehículo">
+        <label>Nombre <input type="text" name="name" required="" maxlength="100" t-att-value="v and v.name or None"/></label>
+        <label>Marca <input type="text" name="marca" maxlength="60" t-att-value="v and v.marca or None"/></label>
+        <label>Modelo <input type="text" name="modelo" maxlength="60" t-att-value="v and v.modelo or None"/></label>
+        <label>Año <input type="number" name="anio" min="1950" max="2100" inputmode="numeric" t-att-value="v and v.anio or None"/></label>
+        <label>Matrícula <input type="text" name="matricula" maxlength="20" t-att-value="v and v.matricula or None"/></label>
+        <label>Matriculación <input type="date" name="fecha_matriculacion" t-att-value="v and v.fecha_matriculacion or None"/></label>
+        <label>Combustible
+            <select name="combustible">
+                <option t-foreach="combustibles" t-as="c" t-att-value="c[0]" t-out="c[1]"
+                        t-att-selected="(v and v.combustible == c[0]) or None"/>
+            </select></label>
+        <label>Km (a mano) <input type="number" name="km_manual" min="0" inputmode="numeric" t-att-value="v and v.km_manual or None"/></label>
+    </template>
+
+    <template id="web_vehiculos" name="Coche: vehículos">
+        <t t-call="conectores.web_pagina" titulo="'Vehículos'" acento="'#3fa7ff'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s en uso' % len(vehiculos)">
+            <section class="cx-bloque">
+                <ul t-if="vehiculos or archivados" class="cx-lista">
+                    <li t-foreach="vehiculos + archivados" t-as="v" t-att-class="'cx-fila' + ('' if v.active else ' cx-hecho')">
+                        <div class="cx-fila-principal">
+                            <a t-attf-href="/coche?v=#{v.id}" t-out="v.name"/>
+                            <small><t t-out="' · '.join(x for x in [v.matricula, dict(combustibles).get(v.combustible)] if x)"/> · <t t-out="numero(v.km_actuales, 0)"/> km<t t-if="not v.active"> · archivado</t></small>
+                        </div>
+                        <details class="cx-editar">
+                            <summary>✏️ Editar</summary>
+                            <form t-attf-action="/coche/vehiculo/#{v.id}" method="post" class="cx-formulario">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="volver" t-att-value="actual"/>
+                                <t t-call="diario_coche.web_campos_vehiculo" v="v"/>
+                                <label class="cx-casilla"><input type="checkbox" name="active" value="1" t-att-checked="v.active or None"/> En uso (sin marcar, se archiva)</label>
+                                <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                            </form>
+                        </details>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Todavía no hay vehículos.</p>
+            </section>
+            <details class="cx-bloque" t-att-open="(not vehiculos) or None">
+                <summary>➕ Añadir vehículo</summary>
+                <form action="/coche/vehiculo" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="volver" value="/coche/vehiculos"/>
+                    <t t-call="diario_coche.web_campos_vehiculo" v="False"/>
+                    <button type="submit" class="cx-boton">Añadir</button>
+                </form>
+            </details>
+        </t>
+    </template>
+</odoo>

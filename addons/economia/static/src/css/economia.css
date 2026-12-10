@@ -1,0 +1,60 @@
+/* Economía (/economia/…): lo que añade al marco común de conectores (.cx-*). Todo con prefijo .eco-. */
+
+/* ---------- Un fondo por apartado (2026-12-10): dibujos de static/src/fondos/, que genera scripts/fondos.py ----------
+   Las variables --fz-* las pinta inicio_web (fondos.css); --cx-panel es el color de las fichas. Los de Cuotas van de
+   menos a más concreto: /economia/cuotas, y después sus pantallas. */
+.cx-app[data-app^=economia] { --cx-panel: #0b3d2e; --cx-radio: 8px; }
+.cx-app[data-app^=economia] .cx-cifra { outline: 1px solid rgba(255, 255, 255, .28); outline-offset: -6px; padding: 1rem 1.2rem; }
+/* El resumen: monedas que crecen y la hucha */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-resumen]) {
+    --fz-base: #11523f; --fz-barra: #0a3a2c; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/resumen.svg"); }
+.cx-app[data-app^=economia-resumen] { --cx-panel: #0b3d2e; }
+/* Cuentas: el banco y la cámara acorazada */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-cuentas]) {
+    --fz-base: #1f4f6b; --fz-barra: #143a50; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/cuentas.svg"); }
+.cx-app[data-app^=economia-cuentas] { --cx-panel: #123648; }
+/* Movimientos: lo que entra sube y lo que sale baja */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-movimientos]) {
+    --fz-base: #134a52; --fz-barra: #0c353b; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/movimientos.svg"); }
+.cx-app[data-app^=economia-movimientos] { --cx-panel: #0b343a; }
+/* Recibos: tendidos en la cuerda */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-recibos]) {
+    --fz-base: #5f3a63; --fz-barra: #452847; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/recibos.svg"); }
+.cx-app[data-app^=economia-recibos] { --cx-panel: #44264a; }
+/* Presupuesto: la despensa de frascos de monedas */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-presupuesto]) {
+    --fz-base: #73482a; --fz-barra: #50301a; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/presupuesto.svg"); }
+.cx-app[data-app^=economia-presupuesto] { --cx-panel: #4c2c16; }
+/* Cuotas: una moneda partida en porciones */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-cuotas]) {
+    --fz-base: #1b6158; --fz-barra: #11443d; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/cuotas.svg"); }
+.cx-app[data-app^=economia-cuotas] { --cx-panel: #104039; }
+/* Suscripciones: servicios que se renuevan */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-cuotas-suscripciones]) {
+    --fz-base: #27427f; --fz-barra: #1a2f5e; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/suscripciones.svg"); }
+.cx-app[data-app^=economia-cuotas-suscripciones] { --cx-panel: #192d5b; }
+/* Mensajes: la conversación de WhatsApp */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-cuotas-plantillas]) {
+    --fz-base: #0f5a4c; --fz-barra: #0a4036; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/mensajes.svg"); }
+.cx-app[data-app^=economia-cuotas-plantillas] { --cx-panel: #093b32; }
+/* Envíos: aviones de papel */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-cuotas-envios]) {
+    --fz-base: #2b6d96; --fz-barra: #1c4f70; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/envios.svg"); }
+.cx-app[data-app^=economia-cuotas-envios] { --cx-panel: #184661; }
+
+.cx-app .eco-mas { color: #5be39a; }
+.cx-app .eco-menos { color: #ff9d94; }
+.cx-app .eco-barra { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .18); margin-top: .35rem; overflow: hidden; }
+.cx-app .eco-barra > span { display: block; height: 100%; border-radius: inherit; background: var(--cx-acento); }
+.cx-app .eco-barra.eco-pasado > span { background: #ff9d94; }
+.cx-app .eco-barra.eco-ingreso > span { background: #5be39a; }
+.cx-app .eco-barra.eco-gasto > span { background: #ff9d94; }
+.cx-app .eco-meses { display: grid; gap: .6rem; }
+.cx-app .eco-mes { display: grid; grid-template-columns: 4.5rem 1fr auto; gap: .2rem .7rem; align-items: center; font-size: .85rem; }
+.cx-app .eco-mes .eco-barra { margin: 0; height: 8px; }
+.cx-app .eco-filtros { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: 1rem;
+    padding: .8rem 1rem; background: var(--cx-panel); border: 1px solid var(--cx-borde); border-radius: var(--cx-radio); }
+.cx-app .eco-filtros input, .cx-app .eco-filtros select { min-width: 9rem; }
+.cx-app .eco-total { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
+.cx-app .eco-total .cx-importe { font-size: 1.15rem; }
+.cx-app code.eco-url { overflow-wrap: anywhere; }

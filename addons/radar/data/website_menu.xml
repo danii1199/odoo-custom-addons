@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Radar» en el menú del sitio, solo para quien tenga el grupo (conectores). Abre /radar (pestañas Precios,
+     Segunda mano y Conciertos). -->
+<odoo>
+    <function model="website.menu" name="conectores_entrada_web" eval="['/radar', 'Radar', 50, 'radar.group_user']"/>
+</odoo>

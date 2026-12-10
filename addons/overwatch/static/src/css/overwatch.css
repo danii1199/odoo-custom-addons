@@ -1,0 +1,746 @@
+/* Overwatch (/overwatch): pantalla de selección de héroes y galería, con la estética de la interfaz del juego:
+   fondo del héroe con velo azul oscuro, texto blanco en condensada cursiva, acento naranja, casillas con las
+   esquinas cortadas y colores de rareza de la galería. Todo bajo .ow-app (contenido) o #wrapwrap.ow-page (cabecera y
+   pie del sitio, solo en estas páginas) para no tocar el Bootstrap del resto del sitio web. */
+
+#wrapwrap.ow-page { background: #0b1426; }
+/* Pie por encima del fondo fijo. La cabecera NO: Odoo la «engancha» al bajar (position: fixed + transform, z-index
+   1030); forzarle la posición rompe esa animación y da un tirón. */
+#wrapwrap.ow-page > footer { position: relative; z-index: 5; }
+#wrapwrap.ow-page > header,
+#wrapwrap.ow-page > header .navbar,
+#wrapwrap.ow-page > header nav {
+    background: #070d1a !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+#wrapwrap.ow-page > header a,
+#wrapwrap.ow-page > header .nav-link,
+#wrapwrap.ow-page > header .navbar-brand { color: #d7dfeb !important; }
+#wrapwrap.ow-page > header .nav-link.active,
+#wrapwrap.ow-page > header a:hover { color: #f99e1a !important; }
+#wrapwrap.ow-page > footer,
+#wrapwrap.ow-page > footer * {
+    background-color: #070d1a !important;
+    color: #9fb0c8 !important;
+    border-color: rgba(255, 255, 255, .08) !important;
+}
+#wrapwrap.ow-page > main { background: transparent; }
+#wrapwrap.ow-page .ow-wrap { position: relative; }
+
+.ow-app {
+    --ow-orange: #f99e1a;
+    --ow-orange-2: #ffb547;
+    --ow-blue: #218ffe;
+    --ow-navy: #0b1426;
+    --ow-panel: rgba(12, 22, 42, .72);
+    --ow-panel-2: rgba(255, 255, 255, .06);
+    --ow-line: rgba(255, 255, 255, .14);
+    --ow-text: #f2f5fa;
+    --ow-muted: #9fb0c8;
+    --ow-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --ow-body: "Barlow", "Segoe UI", sans-serif;
+    /* Colores de rol */
+    --ow-tank: #4fa8ff;
+    --ow-damage: #ff5a5f;
+    --ow-support: #4fe0a6;
+    /* Rarezas como en la galería del juego */
+    --r-common: #c9d1dc;
+    --r-rare: #3fa9ff;
+    --r-epic: #c26bff;
+    --r-legendary: #ffc23d;
+    --r-mythic: #ff4f7b;
+    position: relative;
+    color: var(--ow-text);
+    font-family: var(--ow-body);
+    overflow-x: clip;  /* «clip» y no «hidden»: hidden crea una zona de scroll propia y anula los position: sticky */
+}
+.ow-app *, .ow-app *::before, .ow-app *::after { box-sizing: border-box; }
+.ow-app a { color: inherit; text-decoration: none; }
+.ow-app button { font: inherit; color: inherit; }
+.ow-muted { color: var(--ow-muted); }
+
+/* ---------------- Fondo ---------------- */
+.ow-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.ow-bg-img {
+    position: absolute; inset: -20px;
+    background: radial-gradient(ellipse at 70% 40%, #1d3a6b, var(--ow-navy) 70%) center / cover no-repeat;
+    transition: opacity .35s ease, transform 6s ease-out;
+    transform: scale(1.04);
+}
+.ow-bg-img.ow-fade { opacity: 0; transform: scale(1.08); }
+.ow-bg-shade {
+    position: absolute; inset: 0;
+    background:
+        linear-gradient(90deg, rgba(6, 12, 26, .92) 0%, rgba(6, 12, 26, .55) 38%, rgba(6, 12, 26, .05) 65%),
+        linear-gradient(0deg, rgba(6, 12, 26, .96) 0%, rgba(6, 12, 26, .6) 26%, transparent 48%),
+        linear-gradient(180deg, rgba(6, 12, 26, .7) 0%, transparent 14%);
+}
+.ow-bg-shade-strong { background: linear-gradient(180deg, rgba(6, 12, 26, .75), rgba(6, 12, 26, .93) 40%, rgba(6, 12, 26, .98)); }
+
+/* ---------------- Barra superior ---------------- */
+.ow-topbar {
+    position: relative; z-index: 3;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 14px 28px;
+    font-family: var(--ow-head);
+}
+.ow-logo { display: inline-flex; align-items: center; gap: 10px; font-style: italic; font-weight: 800; font-size: 26px; letter-spacing: .04em; }
+.ow-logo-mark {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 4px solid var(--ow-orange);
+    box-shadow: inset 0 0 0 3px rgba(249, 158, 26, .25);
+}
+.ow-top-title { font-weight: 600; font-size: 20px; letter-spacing: .28em; color: rgba(255, 255, 255, .85); }
+.ow-top-actions { justify-self: end; display: flex; gap: 16px; }
+.ow-link, .ow-back { font-weight: 600; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; color: var(--ow-muted); }
+.ow-link:hover, .ow-back:hover { color: #fff; }
+
+/* ---------------- Botones ---------------- */
+.ow-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px 8px;
+    font-family: var(--ow-head); font-weight: 700; font-style: italic; font-size: 19px;
+    text-transform: uppercase; letter-spacing: .04em;
+    background: rgba(255, 255, 255, .1); border: 2px solid rgba(255, 255, 255, .35);
+    cursor: pointer; transform: skewX(-8deg);
+    transition: background .15s, border-color .15s, color .15s;
+}
+.ow-btn > * { transform: skewX(8deg); display: inline-block; }
+.ow-btn:hover { background: rgba(255, 255, 255, .2); border-color: #fff; }
+.ow-btn-primary { background: var(--ow-orange); border-color: var(--ow-orange); color: #111; }
+.ow-btn-primary:hover { background: var(--ow-orange-2); border-color: var(--ow-orange-2); color: #111; }
+.ow-btn-fav.active { border-color: var(--ow-orange); color: var(--ow-orange); }
+.ow-btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------------- Escenario (selección) ---------------- */
+/* Ocupa el alto que queda bajo la cabecera del sitio (--ow-alto lo pone select.js) */
+.ow-select { display: flex; flex-direction: column; min-height: var(--ow-alto, calc(100vh - 80px)); overflow-x: clip; }
+.ow-stage {
+    position: relative; z-index: 2; flex: 1; min-height: 300px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding: 8px 48px 4px;
+}
+.ow-hero-info { max-width: 560px; }
+.ow-hero-role {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--ow-head); font-weight: 600; font-size: 20px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ow-muted);
+}
+.ow-hero-role .ow-role-icon, .ow-hero-role-icon .ow-role-icon { width: 26px; height: 26px; color: #fff; }
+.ow-hero-name {
+    margin: 2px 0 8px;
+    font-family: var(--ow-head); font-style: italic; font-weight: 800;
+    font-size: clamp(56px, 8.5vw, 124px); line-height: .88; letter-spacing: .01em; text-transform: uppercase;
+    text-shadow: 0 4px 30px rgba(0, 0, 0, .45);
+}
+.ow-hero-name.ow-pop { animation: ow-pop .35s ease-out; }
+@keyframes ow-pop { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+.ow-hero-desc { color: #d7dfeb; font-size: 16px; line-height: 1.5; max-width: 520px; }
+.ow-hero-stats { display: flex; gap: 6px; margin: 14px 0 22px; }
+.ow-stat { display: flex; flex-direction: column; gap: 4px; font-family: var(--ow-head); }
+.ow-stat span { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ow-muted); }
+.ow-stat strong { font-size: 26px; font-style: italic; line-height: 1; }
+.ow-stat-bar { display: flex; gap: 2px; height: 8px; }
+.ow-stat-bar i { display: block; width: 7px; height: 100%; transform: skewX(-20deg); }
+.ow-stat-bar .hp { background: #fff; }
+.ow-stat-bar .ar { background: var(--ow-orange); }
+.ow-stat-bar .sh { background: #6ad1ff; }
+.ow-stat + .ow-stat { margin-left: 22px; }
+.ow-hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.ow-abilities { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; align-self: flex-end; margin-bottom: 28px; }
+.ow-ability {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--ow-head); font-weight: 600; font-size: 18px; letter-spacing: .04em; text-transform: uppercase;
+    animation: ow-pop .35s ease-out both;
+}
+.ow-ability img {
+    width: 44px; height: 44px; padding: 7px;
+    background: rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .35); border-radius: 50%;
+}
+
+/* ---------------- Aleatorio ---------------- */
+.ow-random {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+    padding: 6px 24px 10px;
+}
+.ow-seg { display: flex; transform: skewX(-8deg); border: 2px solid var(--ow-line); }
+.ow-seg button {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border: 0; background: rgba(0, 0, 0, .35); cursor: pointer;
+    font-family: var(--ow-head); font-weight: 600; font-size: 16px; letter-spacing: .06em; text-transform: uppercase;
+}
+.ow-seg button + button { border-left: 1px solid var(--ow-line); }
+.ow-seg button.active { background: #fff; color: #111; }
+.ow-seg .ow-role-icon { width: 16px; height: 16px; }
+.ow-toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: var(--ow-head); font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+.ow-toggle input { display: none; }
+.ow-toggle span { width: 38px; height: 20px; border-radius: 10px; background: rgba(255, 255, 255, .25); position: relative; transition: background .15s; }
+.ow-toggle span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+.ow-toggle input:checked + span { background: var(--ow-orange); }
+.ow-toggle input:checked + span::after { left: 21px; }
+.ow-random-msg { font-family: var(--ow-head); font-size: 16px; color: var(--ow-muted); min-width: 1px; }
+
+/* ---------------- Plantilla de héroes ---------------- */
+.ow-roster {
+    --tile-w: clamp(38px, 2.75vw, 58px);
+    position: relative; z-index: 2;
+    padding: 6px 20px 18px;
+}
+.ow-roster-filter { display: flex; justify-content: center; gap: 4px; margin-bottom: 8px; }
+.ow-roster-filter button {
+    padding: 3px 14px; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+    font-family: var(--ow-head); font-weight: 600; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--ow-muted);
+}
+.ow-roster-filter button.active { color: #fff; border-bottom-color: var(--ow-orange); }
+.ow-roster-groups { display: flex; justify-content: center; align-items: flex-start; gap: clamp(10px, 1.6vw, 26px); flex-wrap: wrap; }
+.ow-roster-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ow-roster-head { display: flex; align-items: center; gap: 6px; height: 22px; color: #fff; opacity: .9; }
+.ow-roster-head .ow-role-icon { width: 20px; height: 20px; }
+/* Cada rol en una cuadrícula de pocas filas (--cols lo pone select.js según cuántos héroes tiene) */
+.ow-roster-tiles { display: grid; grid-template-columns: repeat(var(--cols, 8), var(--tile-w)); gap: 4px; }
+
+/* Casilla: rectángulo con las esquinas cortadas, como los retratos del juego. Marco = capa de fondo
+   (.ow-tile-frame) y retrato encima con 2 px de margen (.ow-tile-inner), las dos recortadas igual. */
+.ow-tile {
+    --cut: 9px;
+    --frame: rgba(255, 255, 255, .22);
+    position: relative; width: var(--tile-w); height: calc(var(--tile-w) * 1.14); padding: 0; border: 0; cursor: pointer;
+    background: transparent;
+    transition: transform .12s ease;
+}
+.ow-tile-frame, .ow-tile-inner {
+    position: absolute;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+.ow-tile-frame { inset: 0; background: var(--frame); transition: background .12s; }
+.ow-tile-inner { inset: 2px; background: linear-gradient(180deg, rgba(40, 60, 96, .95), rgba(14, 24, 44, .98)); overflow: hidden; }
+.ow-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.85); }
+.ow-tile-initial { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--ow-head); font-size: 30px; font-style: italic; font-weight: 800; }
+.ow-tile:hover { transform: translateY(-3px); --frame: rgba(255, 255, 255, .8); }
+.ow-tile:hover img, .ow-tile.selected img { filter: none; }
+.ow-tile.selected { transform: translateY(-4px) scale(1.06); z-index: 1; --frame: #fff; }
+.ow-tile.selected .ow-tile-inner { box-shadow: inset 0 -24px 24px -18px var(--ow-orange); }
+.ow-tile.selected::before { /* barra naranja bajo el elegido */
+    content: ""; position: absolute; left: 10%; right: 10%; bottom: -7px; height: 3px; background: var(--ow-orange);
+    box-shadow: 0 0 10px var(--ow-orange);
+}
+.ow-tile.spin { transform: translateY(-3px); --frame: var(--ow-orange); }
+.ow-tile.dim { opacity: .28; }
+.ow-tile-fav {
+    position: absolute; top: 1px; right: 3px; z-index: 2;
+    font-size: 14px; line-height: 1; color: var(--ow-orange); text-shadow: 0 1px 3px #000;
+    display: none;
+}
+.ow-tile.fav .ow-tile-fav { display: block; }
+.ow-tile-main {
+    position: absolute; top: 1px; left: 3px; z-index: 2;
+    font-size: 13px; line-height: 1; color: #ffd76a; text-shadow: 0 1px 3px #000;
+    display: none;
+}
+.ow-tile.main .ow-tile-main { display: block; }
+/* Mains: 3 huecos encima de cada rol */
+.ow-roster-mains { display: flex; gap: 6px; }
+.ow-main-slot {
+    position: relative; width: calc(var(--tile-w) * .9); aspect-ratio: 1; padding: 0; overflow: hidden; cursor: pointer;
+    border: 2px solid #ffd76a; border-radius: 50%; background: rgba(14, 24, 44, .9); box-shadow: 0 0 10px rgba(255, 215, 106, .35);
+}
+.ow-main-slot img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.ow-main-slot span { display: grid; place-items: center; height: 100%; font-family: var(--ow-head); font-size: 20px; color: #fff; }
+.ow-main-slot:hover { transform: translateY(-2px); }
+.ow-main-slot.empty { border: 2px dashed rgba(255, 255, 255, .25); box-shadow: none; cursor: default; }
+.ow-main-slot.selected { border-color: #fff; }
+.ow-btn-main.active { border-color: #ffd76a; color: #ffd76a; }
+.ow-roster.only-favs .ow-tile:not(.fav) { display: none; }
+.ow-role-tank .ow-roster-head { color: var(--ow-tank); }
+.ow-role-damage .ow-roster-head { color: var(--ow-damage); }
+.ow-role-support .ow-roster-head { color: var(--ow-support); }
+.ow-roster-empty { font-family: var(--ow-head); color: var(--ow-muted); font-size: 15px; padding: 18px 6px; }
+
+/* ---------------- Galería (ficha del héroe) ---------------- */
+.ow-gallery { min-height: calc(100vh - 80px); }
+.ow-gallery > :not(.ow-bg) { position: relative; z-index: 2; }
+.ow-gallery-head { display: flex; align-items: flex-end; gap: 22px; padding: 10px 48px 6px; }
+.ow-gallery-head .ow-hero-name { font-size: clamp(48px, 6.5vw, 96px); margin: 0; }
+.ow-gallery-head .ow-btn-fav { margin-left: auto; margin-bottom: 14px; }
+.ow-gallery-portrait {
+    width: 96px; height: 108px; object-fit: cover; object-position: top;
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    background: rgba(255, 255, 255, .08);
+}
+.ow-tabs {
+    display: flex; gap: 2px; padding: 0 48px; margin: 10px 0 18px; overflow-x: auto;
+    border-bottom: 1px solid var(--ow-line);
+}
+.ow-tabs button {
+    padding: 10px 16px 8px; background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+    font-family: var(--ow-head); font-weight: 600; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--ow-muted);
+}
+.ow-tabs button small { font-size: 13px; opacity: .7; margin-left: 2px; }
+.ow-tabs button:hover { color: #fff; }
+.ow-tabs button.active { color: #fff; border-bottom-color: var(--ow-orange); }
+.ow-tabs button:disabled { opacity: .35; cursor: default; }
+.ow-panel { padding: 0 48px 48px; }
+.ow-h2 { font-family: var(--ow-head); font-weight: 700; font-style: italic; font-size: 26px; text-transform: uppercase; letter-spacing: .03em; margin: 22px 0 10px; }
+.ow-perks-title:empty { display: none; }
+
+/* Resumen */
+.ow-summary { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.25fr); gap: 36px; align-items: start; }
+.ow-facts { list-style: none; padding: 0; margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ow-facts li { background: var(--ow-panel-2); border-left: 3px solid var(--ow-orange); padding: 7px 12px; display: flex; flex-direction: column; }
+.ow-facts span { font-family: var(--ow-head); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ow-muted); }
+.ow-facts strong { font-family: var(--ow-head); font-size: 20px; font-weight: 600; }
+.ow-ability-list { display: flex; flex-direction: column; gap: 6px; }
+.ow-ab {
+    display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; text-align: left;
+    padding: 8px 12px; background: var(--ow-panel-2); border: 1px solid transparent; cursor: pointer;
+}
+.ow-ab:hover { border-color: var(--ow-line); }
+.ow-ab.active { border-color: var(--ow-orange); background: rgba(249, 158, 26, .1); }
+.ow-ab img { width: 40px; height: 40px; padding: 6px; border-radius: 50%; background: rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .3); }
+.ow-ab strong { display: block; font-family: var(--ow-head); font-size: 19px; letter-spacing: .04em; text-transform: uppercase; }
+.ow-ab small { display: block; color: #c8d3e2; font-size: 14px; line-height: 1.4; }
+.ow-perk-list .ow-ab { cursor: default; }
+.ow-perks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ow-perks h3 { font-family: var(--ow-head); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--ow-muted); margin: 0 0 6px; }
+.ow-ability-player { position: sticky; top: 16px; background: #000; border: 1px solid var(--ow-line); }
+.ow-ability-video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; object-fit: cover; }
+.ow-ability-caption { padding: 12px 16px; background: var(--ow-panel); }
+.ow-ability-caption strong { font-family: var(--ow-head); font-size: 22px; font-style: italic; text-transform: uppercase; }
+.ow-ability-caption p { margin: 4px 0 0; color: #c8d3e2; }
+
+/* Historia */
+.ow-story { max-width: 980px; }
+.ow-video-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--ow-line); margin-bottom: 18px; }
+.ow-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ow-story-summary { font-size: 19px; line-height: 1.6; color: #e6ecf5; border-left: 4px solid var(--ow-orange); padding-left: 16px; }
+.ow-chapter { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; margin-top: 26px; }
+.ow-chapter:nth-of-type(even) { grid-template-columns: 1fr 320px; }
+.ow-chapter:nth-of-type(even) img { order: 2; }
+.ow-chapter img { width: 100%; border: 1px solid var(--ow-line); }
+.ow-chapter .ow-h2 { margin-top: 0; }
+.ow-chapter p { line-height: 1.65; color: #d7dfeb; }
+
+/* Galería de cosméticos */
+.ow-locker { display: grid; grid-template-columns: 1fr minmax(320px, 36%); gap: 26px; align-items: start; }
+.ow-locker-filters { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.ow-rarity-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ow-rarity-chips button {
+    padding: 4px 12px; background: rgba(0, 0, 0, .35); border: 1px solid var(--ow-line); cursor: pointer;
+    font-family: var(--ow-head); font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase;
+}
+.ow-rarity-chips button.active { border-color: currentColor; background: rgba(255, 255, 255, .1); }
+.ow-search { background: rgba(0, 0, 0, .4); border: 1px solid var(--ow-line); color: #fff; padding: 7px 12px; font: inherit; min-width: 200px; }
+.ow-locker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.ow-item {
+    --rc: var(--r-common);
+    position: relative; aspect-ratio: 3 / 4; padding: 0; cursor: pointer; overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .1);
+    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--rc) 28%, transparent), rgba(10, 18, 34, .9) 70%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+}
+.ow-item[data-rarity=rare] { --rc: var(--r-rare); }
+.ow-item[data-rarity=epic] { --rc: var(--r-epic); }
+.ow-item[data-rarity=legendary] { --rc: var(--r-legendary); }
+.ow-item[data-rarity=mythic] { --rc: var(--r-mythic); }
+.ow-item::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 4px; background: var(--rc); }
+.ow-item:hover { border-color: rgba(255, 255, 255, .5); }
+.ow-item.active { border-color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 18px color-mix(in srgb, var(--rc) 60%, transparent); }
+.ow-item img, .ow-item video { position: absolute; inset: 0; width: 100%; height: calc(100% - 30px); object-fit: contain; object-position: center bottom; }
+.ow-item[data-type=spray] img { object-position: center; padding: 10px; }
+.ow-item-name {
+    position: relative; z-index: 1; padding: 6px 8px 9px; text-align: left;
+    font-family: var(--ow-head); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase;
+    background: linear-gradient(0deg, rgba(5, 10, 22, .95), rgba(5, 10, 22, .6));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ow-item-missing { position: absolute; inset: 0 0 30px; display: grid; place-items: center; font-family: var(--ow-head); font-size: 42px; font-style: italic; font-weight: 800; color: color-mix(in srgb, var(--rc) 70%, #fff); opacity: .5; }
+.ow-locker-preview {
+    position: sticky; top: 16px;
+    background: var(--ow-panel); border: 1px solid var(--ow-line);
+}
+.ow-preview-media {
+    --rc: var(--r-common);
+    aspect-ratio: 4 / 5; display: grid; place-items: center; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--rc) 35%, transparent), transparent 70%);
+}
+.ow-preview-media img, .ow-preview-media video { width: 100%; height: 100%; object-fit: contain; }
+.ow-preview-info { padding: 14px 18px 18px; border-top: 4px solid var(--rc, var(--r-common)); }
+.ow-preview-rarity { font-family: var(--ow-head); font-weight: 700; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; }
+.ow-preview-name { font-family: var(--ow-head); font-style: italic; font-weight: 800; font-size: 34px; line-height: 1; margin: 4px 0 6px; text-transform: uppercase; }
+.ow-preview-source { color: var(--ow-muted); margin: 0; }
+.ow-rc-common { color: var(--r-common); }
+.ow-rc-rare { color: var(--r-rare); }
+.ow-rc-epic { color: var(--r-epic); }
+.ow-rc-legendary { color: var(--r-legendary); }
+.ow-rc-mythic { color: var(--r-mythic); }
+
+/* ---------------- Pantallas pequeñas ---------------- */
+@media (max-width: 900px) {
+    .ow-topbar { grid-template-columns: 1fr auto; padding: 12px 16px; }
+    .ow-top-title { display: none; }
+    .ow-stage { flex-direction: column; align-items: flex-start; padding: 12px 18px; min-height: 52vh; }
+    .ow-abilities { flex-direction: row; flex-wrap: wrap; align-self: flex-start; align-items: center; margin: 14px 0 0; }
+    .ow-ability span { display: none; }
+    .ow-roster { --tile-w: 46px; }
+    .ow-gallery-head, .ow-tabs, .ow-panel { padding-left: 16px; padding-right: 16px; }
+    .ow-summary, .ow-locker { grid-template-columns: 1fr; }
+    .ow-locker-preview { position: static; order: -1; }
+    .ow-preview-media { aspect-ratio: 16 / 10; }
+    .ow-chapter, .ow-chapter:nth-of-type(even) { grid-template-columns: 1fr; }
+    .ow-chapter:nth-of-type(even) img { order: 0; }
+    .ow-perks { grid-template-columns: 1fr; }
+}
+
+/* Gestos y presentaciones son vídeos 16:9: llenan la casilla y la vista grande pasa a 16:9 */
+.ow-item video { object-fit: cover; object-position: center; }
+.ow-preview-media:has(video) { aspect-ratio: 16 / 9; }
+
+/* La vista grande de la galería y el vídeo de habilidades acompañan al bajar (sticky): que quepan en la pantalla */
+.ow-locker-preview { max-height: calc(100vh - 32px); overflow: auto; }
+.ow-preview-media { width: 100%; max-height: calc(100vh - 200px); }  /* width: con max-height, aspect-ratio encogería el ancho */
+@media (max-width: 900px) {
+    .ow-locker-preview { max-height: none; overflow: visible; }
+    .ow-preview-media { max-height: 55vh; }
+}
+
+/* ---------------- Pases de batalla (/overwatch/pases) ---------------- */
+.ow-seasons-main { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 8px 28px 60px; }
+.ow-h1 { font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: 34px; text-transform: uppercase;
+         letter-spacing: .03em; margin: 26px 0 12px; }
+.ow-h1 small { font-size: 18px; color: var(--ow-muted); font-style: normal; margin-left: 6px; }
+.ow-season-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.ow-season {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--ow-panel); border: 1px solid var(--ow-line);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.ow-season-current { flex-direction: row; border-color: var(--ow-orange); background: rgba(249, 158, 26, .08); }
+.ow-season-img { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #16294d, #0b1426); flex: none; }
+.ow-season-current .ow-season-img { width: 46%; aspect-ratio: auto; min-height: 280px; }
+.ow-season-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ow-season-num {
+    position: absolute; left: 12px; bottom: 6px; font-family: var(--ow-head); font-weight: 800; font-style: italic;
+    font-size: 64px; line-height: 1; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+}
+.ow-season-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.ow-season-arc { font-family: var(--ow-head); font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+                 font-size: 14px; color: var(--ow-orange); }
+.ow-season-title { font-family: var(--ow-head); font-weight: 700; font-style: italic; font-size: 26px; text-transform: uppercase;
+                   margin: 0; line-height: 1.05; }
+.ow-season-current .ow-season-title { font-size: 38px; }
+.ow-season-dates { margin: 0; color: var(--ow-muted); }
+.ow-season-theme { margin: 0; font-size: 14px; color: var(--ow-muted); }
+.ow-season-rewards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; }
+.ow-reward { display: flex; gap: 10px; align-items: center; background: var(--ow-panel-2);
+             border-left: 3px solid var(--r-mythic); padding: 6px 8px 6px 6px; min-width: 0; }
+.ow-reward-media { position: relative; width: 54px; height: 54px; flex: none; background: rgba(255, 79, 123, .15);
+                   display: grid; place-items: center; overflow: hidden; }
+.ow-reward-media img, .ow-reward-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.ow-reward-ini { font-family: var(--ow-head); font-weight: 800; font-size: 24px; color: var(--r-mythic); }
+.ow-reward-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.ow-reward-info small { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--r-mythic); }
+.ow-reward-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ow-reward-info a, .ow-reward-info span { font-size: 13px; color: var(--ow-muted); }
+.ow-reward-info a:hover { color: #fff; }
+.ow-season-current .ow-season-rewards { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.ow-season-current .ow-reward-media { width: 76px; height: 76px; }
+.ow-season-heroes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+.ow-season-label { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--ow-muted); }
+.ow-season-hero { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px 2px 2px; background: var(--ow-panel-2);
+                  font-weight: 600; font-size: 14px; }
+.ow-season-hero img { width: 26px; height: 26px; object-fit: cover; }
+a.ow-season-hero:hover { background: rgba(249, 158, 26, .2); }
+.ow-seasons-source { margin-top: 30px; font-size: 13px; }
+.ow-seasons-source a { text-decoration: underline; }
+@media (max-width: 760px) {
+    .ow-seasons-main { padding: 4px 12px 40px; }
+    .ow-season-current { flex-direction: column; }
+    .ow-season-current .ow-season-img { width: auto; min-height: 0; aspect-ratio: 16 / 9; }
+    .ow-season-current .ow-season-title { font-size: 28px; }
+    .ow-season-list { grid-template-columns: 1fr; }
+    .ow-topbar { grid-template-columns: 1fr auto; padding: 10px 12px; }
+    .ow-seasons .ow-top-title { display: none; }
+}
+
+/* Datos de las habilidades (de la wiki) */
+.ow-ab-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ow-ab-chips em { font-style: normal; font-size: 12px; font-weight: 600; padding: 1px 7px; background: rgba(255, 255, 255, .08);
+                  color: var(--ow-orange-2); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ow-stats { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0 0; font-size: 14px; }
+.ow-stats dt { color: var(--ow-muted); font-weight: 500; }
+.ow-stats dd { margin: 0; color: #e8eef7; }
+
+/* ---------------- Todas las recompensas de un pase (/overwatch/pases/<clave>) ---------------- */
+.ow-mt0 { margin-top: 4px; }
+.ow-season-all { align-self: flex-start; margin-top: 6px; }
+.ow-season-all small { opacity: .75; margin-left: 4px; }
+.ow-season-noitems { font-size: 14px; margin: 4px 0 0; }
+.ow-pass-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 18px; }
+.ow-pass-filters button { background: var(--ow-panel-2); border: 1px solid var(--ow-line); padding: 5px 12px; cursor: pointer;
+                          font-weight: 600; font-size: 14px; }
+.ow-pass-filters button small { color: var(--ow-muted); font-weight: 500; }
+.ow-pass-filters button.active { background: var(--ow-orange); border-color: var(--ow-orange); color: #1b1203; }
+.ow-pass-filters button.active small { color: inherit; }
+.ow-pass { display: flex; flex-direction: column; gap: 4px; }
+.ow-pass-head, .ow-pass-row { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 8px; align-items: stretch; }
+.ow-pass-head { font-family: var(--ow-head); font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+                color: var(--ow-muted); font-size: 14px; padding: 0 4px; }
+.ow-pass-head span:last-child { color: var(--ow-orange); }
+.ow-pass-row[hidden], .ow-pass-prestige-item[hidden], .ow-pitem[hidden] { display: none; }
+.ow-pass-tier { display: grid; place-items: center; font-family: var(--ow-head); font-weight: 800; font-style: italic;
+                font-size: 24px; background: var(--ow-panel); }
+.ow-pass-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ow-pitem { --rc: var(--r-common); display: flex; gap: 10px; align-items: center; min-width: 0;
+            background: var(--ow-panel); border-left: 3px solid var(--rc); padding: 5px 8px 5px 5px; }
+.ow-pass-premium .ow-pitem { background: rgba(249, 158, 26, .07); }
+.ow-pitem[data-rarity=rare] { --rc: var(--r-rare); }
+.ow-pitem[data-rarity=epic] { --rc: var(--r-epic); }
+.ow-pitem[data-rarity=legendary] { --rc: var(--r-legendary); }
+.ow-pitem[data-rarity=mythic] { --rc: var(--r-mythic); }
+.ow-pitem-media { position: relative; width: 56px; height: 56px; flex: none; display: grid; place-items: center;
+                  background: rgba(255, 255, 255, .06); overflow: hidden; }
+.ow-pitem-media img, .ow-pitem-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.ow-pitem[data-kind=icon] .ow-pitem-media img, .ow-pitem[data-kind=spray] .ow-pitem-media img,
+.ow-pitem[data-kind=charm] .ow-pitem-media img, .ow-pitem[data-kind=souvenir] .ow-pitem-media img { object-fit: contain; }
+.ow-pitem-ico { font-size: 22px; color: var(--rc); opacity: .8; }
+.ow-pitem-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ow-pitem-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ow-pitem-info small { color: var(--ow-muted); font-size: 12px; }
+.ow-pitem-info small a { text-decoration: underline; }
+.ow-pass-prestige { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.ow-pass-prestige-item { display: grid; grid-template-columns: 56px 1fr; gap: 6px; }
+
+/* ---------------- Novedades (/overwatch/novedades) ---------------- */
+.ow-change-group { margin-top: 18px; }
+.ow-change-date { font-family: var(--ow-head); font-weight: 700; font-size: 20px; color: var(--ow-orange); margin: 0 0 8px; }
+.ow-change-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.ow-change { display: grid; grid-template-columns: 140px 1fr auto; gap: 12px; align-items: center; padding: 8px 12px;
+             background: var(--ow-panel); border-left: 3px solid var(--ow-blue); }
+.ow-change-hero_new, .ow-change-season_new { border-left-color: var(--ow-support); }
+.ow-change-kind { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ow-muted); }
+.ow-change-what a { font-weight: 700; margin-right: 6px; text-decoration: underline; }
+.ow-change-values { text-align: right; font-variant-numeric: tabular-nums; }
+.ow-change-values del { color: #ff8e8e; }
+.ow-change-values ins { color: #7df0b8; text-decoration: none; font-weight: 600; }
+@media (max-width: 760px) {
+    .ow-pass-head, .ow-pass-row { grid-template-columns: 38px 1fr 1fr; gap: 4px; }
+    .ow-pass-tier { font-size: 18px; }
+    .ow-pitem { gap: 6px; padding: 4px; }
+    .ow-pitem-media { width: 40px; height: 40px; }
+    .ow-pitem-info strong { font-size: 13px; white-space: normal; }
+    .ow-change { grid-template-columns: 1fr; gap: 2px; }
+    .ow-change-values { text-align: left; }
+}
+
+/* Recompensas que se pueden pulsar: enlace a la galería del héroe o vista grande */
+a.ow-pitem, button.ow-pitem, a.ow-reward { cursor: pointer; color: inherit; text-decoration: none; text-align: left;
+                                            border-top: 0; border-right: 0; border-bottom: 0; font: inherit; width: 100%; }
+a.ow-pitem:hover, button.ow-pitem:hover, a.ow-reward:hover { background: rgba(249, 158, 26, .18); }
+a.ow-pitem:focus-visible, button.ow-pitem:focus-visible, a.ow-reward:focus-visible { outline: 2px solid var(--ow-orange); outline-offset: 1px; }
+a.ow-pitem .ow-pitem-info strong::after, a.ow-reward .ow-reward-info strong::after { content: " ›"; color: var(--ow-orange); }
+.ow-pass-section { margin-top: 10px; }
+.ow-pass-section .ow-h2 { margin: 18px 0 8px; }
+.ow-pass-note { font-size: 14px; margin-top: 6px; }
+.ow-lightbox { --rc: var(--r-common); max-width: min(720px, 94vw); width: 100%; padding: 16px; border: 0;
+               border-top: 4px solid var(--rc); background: #0d1830; color: var(--ow-text, #f2f5fa); }
+.ow-lightbox::backdrop { background: rgba(3, 7, 16, .8); }
+.ow-lightbox-media { display: grid; place-items: center; min-height: 200px; background: rgba(255, 255, 255, .04); }
+.ow-lightbox-media img, .ow-lightbox-media video { max-width: 100%; max-height: 70vh; object-fit: contain; }
+.ow-lightbox-name { margin: 12px 0; font-weight: 600; }
+
+/* Cartel ampliable y ampliador con zoom */
+img.ow-zoomable { cursor: zoom-in; }
+img.ow-zoomable:focus-visible { outline: 2px solid var(--ow-orange); outline-offset: 2px; }
+.ow-season-poster { display: block; width: min(420px, 100%); margin: 8px 0 14px; border: 1px solid var(--ow-line); }
+.ow-zoom { width: 96vw; max-width: 1400px; height: 92vh; max-height: none; padding: 0; border: 0; background: #050a14;
+           color: var(--ow-text, #f2f5fa); overflow: hidden; }
+.ow-zoom[open] { display: flex; flex-direction: column; }
+.ow-zoom::backdrop { background: rgba(3, 7, 16, .88); }
+.ow-zoom-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; cursor: zoom-in;
+                 touch-action: none; user-select: none; }
+.ow-zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center;
+                     transition: transform .08s ease-out; -webkit-user-drag: none; }
+.ow-zoom-stage.ow-dragging { cursor: grabbing; }
+.ow-zoom-stage.ow-dragging img { transition: none; }
+.ow-zoom-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; background: #0b1426;
+               border-top: 1px solid var(--ow-line, rgba(255, 255, 255, .14)); }
+.ow-zoom-bar .ow-muted { flex: 1; font-size: 13px; color: #9fb0c8; }
+.ow-zoom-bar [data-zoom] { min-width: 44px; justify-content: center; }
+
+/* Eventos */
+.ow-events-strip { margin-bottom: 8px; }
+.ow-events-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ow-event-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.ow-event { display: flex; flex-direction: column; background: var(--ow-panel); border: 1px solid var(--ow-line);
+            border-top: 3px solid var(--ow-blue); overflow: hidden; }
+.ow-event-active { border-top-color: var(--ow-support); }
+.ow-event-upcoming { border-top-color: var(--ow-orange); }
+.ow-event-past { opacity: .7; }
+.ow-event-unconfirmed { border-top-color: var(--ow-muted); }
+.ow-event-unconfirmed .ow-event-state { color: var(--ow-muted); }
+.ow-event-img { position: relative; aspect-ratio: 16 / 7; background: linear-gradient(135deg, #16294d, #0b1426); }
+.ow-event-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ow-event-body { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 3px; }
+.ow-event-state { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; color: var(--ow-support); }
+.ow-event-upcoming .ow-event-state { color: var(--ow-orange); }
+.ow-event-past .ow-event-state { color: var(--ow-muted); }
+.ow-event-name { font-family: var(--ow-head); font-weight: 700; font-style: italic; font-size: 22px; text-transform: uppercase;
+                 margin: 0; line-height: 1.1; }
+.ow-event-dates, .ow-event-count, .ow-event-links { margin: 0; font-size: 14px; }
+.ow-event-dates { color: #dfe7f2; }
+.ow-event-count { color: var(--ow-orange-2); font-weight: 600; }
+.ow-event-links { color: var(--ow-muted); }
+.ow-event-count[data-countdown] { font-variant-numeric: tabular-nums; }
+.ow-event-desc { margin: 2px 0 0; font-size: 13px; color: #b9c6d8; white-space: pre-line;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.ow-event-links a { text-decoration: underline; }
+@media (max-width: 760px) {
+    .ow-zoom { width: 100vw; height: 100vh; }
+    .ow-zoom-bar .ow-muted { display: none; }
+    .ow-event-list { grid-template-columns: 1fr; }
+}
+
+/* Tier Hack: aspectos por los que se puede cambiar uno legendario del pase */
+.ow-hack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ow-hack .ow-h2 small { color: var(--ow-muted); font-size: .7em; }
+
+/* ---------------- En partida (/overwatch/partida) ----------------
+   Para mirarla de reojo en el móvil o en otro monitor: mucho contraste, nada escondido, un toque por paso. */
+.ow-link-hot { color: var(--ow-orange); }
+.ow-match-reset { padding: 6px 16px 5px; font-size: 17px; }
+.ow-match-main { position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 4px 28px 40px; }
+.ow-match [hidden] { display: none !important; }
+
+.ow-match-search {
+    display: block; width: 100%; margin: 6px 0 18px; padding: 14px 18px;
+    font-family: var(--ow-head); font-weight: 700; font-style: italic; font-size: 26px; letter-spacing: .03em;
+    color: #fff; background: rgba(0, 0, 0, .45); border: 2px solid var(--ow-line); outline: 0;
+}
+.ow-match-search:focus { border-color: var(--ow-orange); }
+.ow-match-search::placeholder { color: var(--ow-muted); opacity: .8; }
+.ow-match-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.ow-match-mode.ow-empty { display: none; }
+.ow-match-mode h2 {
+    margin: 0 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--ow-orange);
+    font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: 22px; text-transform: uppercase; letter-spacing: .06em;
+}
+.ow-match-maps { display: flex; flex-direction: column; gap: 6px; }
+.ow-match-mapbtn {
+    position: relative; display: flex; align-items: center; min-height: 46px; padding: 0 14px; overflow: hidden;
+    text-align: left; cursor: pointer; background: rgba(12, 22, 42, .85); border: 2px solid rgba(255, 255, 255, .12);
+    font-family: var(--ow-head); font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: .03em;
+    transition: border-color .12s, transform .12s;
+}
+.ow-match-mapbtn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+.ow-match-mapbtn span { position: relative; text-shadow: 0 1px 6px #000; }
+.ow-match-mapbtn:hover, .ow-match-mapbtn:focus-visible { border-color: #fff; transform: translateX(3px); }
+.ow-match-mapbtn.ow-first { border-color: var(--ow-orange); box-shadow: 0 0 0 2px rgba(249, 158, 26, .35); }
+
+/* Mapa elegido (pulsar = cambiar de mapa) */
+.ow-match-map {
+    position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 96px;
+    padding: 12px 18px; overflow: hidden; text-align: left; cursor: pointer;
+    background: #0d1830; border: 2px solid var(--ow-line);
+}
+.ow-match-map:hover, .ow-match-map:focus-visible { border-color: #fff; outline: 0; }
+.ow-match-map-img { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .5; }
+.ow-match-map::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(6, 12, 26, .92), rgba(6, 12, 26, .35)); }
+.ow-match-map-text, .ow-match-map-change, .ow-match-map-thumb { position: relative; z-index: 2; }
+.ow-match-map-thumb {
+    flex: none; width: 220px; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; cursor: zoom-in;
+    background: #000; border: 2px solid rgba(255, 255, 255, .5); box-shadow: 0 4px 18px rgba(0, 0, 0, .5);
+}
+.ow-match-map-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .2s; }
+.ow-match-map-thumb:hover { border-color: #fff; }
+.ow-match-map-thumb:hover img { transform: scale(1.06); }
+.ow-match-zoom { max-width: 96vw; max-height: 94vh; padding: 0; border: 2px solid var(--ow-orange); background: #000; cursor: zoom-out; }
+.ow-match-zoom::backdrop { background: rgba(3, 7, 16, .88); }
+.ow-match-zoom img { display: block; max-width: 96vw; max-height: calc(94vh - 30px); object-fit: contain; }
+.ow-match-zoom span { display: block; padding: 4px; text-align: center; font-size: 13px; color: #9fb0c8; font-family: "Barlow", sans-serif; }
+.ow-match-map-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.ow-match-map-mode { font-family: var(--ow-head); font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--ow-orange); }
+.ow-match-map-name { font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: clamp(32px, 5vw, 52px); line-height: .95; text-transform: uppercase; }
+.ow-match-map-traits, .ow-mcard-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.ow-match-map-traits em, .ow-mcard-tags em {
+    font-style: normal; font-size: 13px; font-weight: 600; padding: 1px 8px; background: rgba(255, 255, 255, .12); color: #fff;
+}
+.ow-match-map-change { flex: none; font-family: var(--ow-head); font-weight: 700; font-size: 18px; text-transform: uppercase; color: var(--ow-muted); }
+.ow-match-map:hover .ow-match-map-change, .ow-match-map:focus-visible .ow-match-map-change { color: #fff; }
+.ow-match-roles { margin: 14px 0 4px; width: max-content; max-width: 100%; }
+.ow-match-roles button { padding: 9px 16px; font-size: 18px; }
+
+.ow-match-h {
+    margin: 22px 0 10px; font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: 26px;
+    text-transform: uppercase; letter-spacing: .03em;
+}
+.ow-match-h small { font-size: 18px; font-style: normal; color: var(--ow-muted); margin-left: 6px; }
+.ow-match-warn { margin: 14px 0 0; padding: 10px 14px; border-left: 4px solid var(--ow-orange); background: rgba(249, 158, 26, .12); }
+.ow-match-empty, .ow-match-missing, .ow-match-note { font-size: 14px; }
+.ow-match-note { margin-top: 26px; }
+
+/* Tarjeta de héroe */
+.ow-match-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.ow-mcard {
+    --rc: var(--ow-muted);
+    display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px;
+    background: rgba(9, 17, 33, .9); border: 2px solid rgba(255, 255, 255, .1); border-left: 5px solid var(--rc);
+}
+.ow-mcard.ow-role-tank, .ow-mchip.ow-role-tank { --rc: var(--ow-tank); }
+.ow-mcard.ow-role-damage, .ow-mchip.ow-role-damage { --rc: var(--ow-damage); }
+.ow-mcard.ow-role-support, .ow-mchip.ow-role-support { --rc: var(--ow-support); }
+.ow-mcard.fav {
+    border: 3px solid var(--ow-orange); border-left-width: 6px;
+    background: linear-gradient(180deg, rgba(249, 158, 26, .16), rgba(9, 17, 33, .92) 55%);
+    box-shadow: 0 0 0 1px rgba(249, 158, 26, .55), 0 0 22px rgba(249, 158, 26, .3);
+}
+.ow-mcard-rank {
+    flex: none; min-width: 30px; font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: 30px;
+    line-height: 1; text-align: center; color: var(--ow-muted);
+}
+.ow-mcard.fav .ow-mcard-rank { color: var(--ow-orange); }
+.ow-mcard-head { display: flex; align-items: center; gap: 12px; }
+.ow-mcard-head img, .ow-mcard-ini { width: 58px; height: 58px; flex: none; object-fit: cover; background: rgba(255, 255, 255, .08); }
+.ow-mcard-ini { display: grid; place-items: center; font-family: var(--ow-head); font-weight: 800; font-size: 28px; }
+.ow-mcard-name { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ow-mcard-name strong { font-family: var(--ow-head); font-weight: 800; font-style: italic; font-size: 28px; line-height: .95; text-transform: uppercase; }
+.ow-mcard-head:hover strong { color: var(--ow-orange-2); }
+.ow-mcard-role { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-family: var(--ow-head); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; color: var(--rc); }
+.ow-mcard-role .ow-role-icon { width: 15px; height: 15px; }
+.ow-mcard-role b { font-weight: 700; letter-spacing: .04em; padding: 0 6px; color: #111; }
+.ow-mcard-fav { background: var(--ow-orange); }
+.ow-mcard-main { background: #ffd76a; }
+.ow-mrow { display: grid; grid-template-columns: 74px 1fr; gap: 8px; align-items: start; }
+.ow-mrow-label { padding-top: 5px; font-family: var(--ow-head); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.ow-mrow-good .ow-mrow-label { color: #5df2a0; }
+.ow-mrow-bad .ow-mrow-label { color: #ff6b70; }
+.ow-mrow-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.ow-mchip {
+    --rc: var(--ow-muted);
+    display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 0; max-width: 100%;
+    background: rgba(255, 255, 255, .08); border-bottom: 2px solid var(--rc); font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.ow-mrow-good .ow-mchip { background: rgba(93, 242, 160, .1); }
+.ow-mrow-bad .ow-mchip { background: rgba(255, 107, 112, .12); }
+.ow-mchip img, .ow-mchip i { width: 26px; height: 26px; object-fit: cover; flex: none; }
+.ow-mchip i { display: grid; place-items: center; font-style: normal; background: rgba(255, 255, 255, .1); }
+.ow-mchip:hover { background: rgba(255, 255, 255, .2); }
+.ow-mnone { font-size: 13px; color: var(--ow-muted); padding-top: 4px; }
+
+@media (max-width: 760px) {
+    .ow-match .ow-topbar { grid-template-columns: 1fr auto; padding: 10px 12px; }
+    .ow-match .ow-top-title { display: none; }
+    .ow-match-main { padding: 4px 10px 30px; }
+    .ow-match-search { font-size: 22px; padding: 12px 14px; }
+    .ow-match-modes { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ow-match-mapbtn { font-size: 17px; min-height: 42px; padding: 0 10px; }
+    .ow-match-map { min-height: 76px; padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
+    .ow-match-map-text { flex-basis: 100%; }
+    .ow-match-map-thumb { flex: 1; width: auto; max-width: 260px; }
+    .ow-match-map-change { align-self: center; }
+    .ow-match-roles { width: 100%; }
+    .ow-match-roles button { flex: 1; justify-content: center; padding: 9px 6px; font-size: 15px; }
+    .ow-match-grid { grid-template-columns: 1fr; }
+}
+.ow-match-map-traits em b { font-weight: 400; letter-spacing: 1px; color: var(--ow-orange); }

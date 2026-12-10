@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_busqueda_list" model="ir.ui.view">
+        <field name="name">segunda.busqueda.list</field>
+        <field name="model">segunda.busqueda</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not activa" decoration-danger="ultimo_error">
+                <field name="activa" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="plataforma"/>
+                <field name="precio_min" optional="show"/>
+                <field name="precio_max"/>
+                <field name="estado" optional="show"/>
+                <field name="frecuencia" optional="show"/>
+                <field name="nuevos_count" string="Sin ver"/>
+                <field name="ultima_revision" optional="show"/>
+                <field name="ultimo_error" optional="hide"/>
+                <button name="action_revisar" type="object" icon="fa-refresh" title="Revisar ahora"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_busqueda_form" model="ir.ui.view">
+        <field name="name">segunda.busqueda.form</field>
+        <field name="model">segunda.busqueda</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_revisar" type="object" string="Revisar ahora" class="btn-primary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_ver_articulos" type="object" class="oe_stat_button" icon="fa-shopping-bag">
+                            <field name="articulo_count" widget="statinfo" string="Artículos"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Pausada" bg_color="text-bg-secondary" invisible="activa"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="p. ej. nintendo switch oled"/></h1></div>
+                    <group>
+                        <group string="Filtro">
+                            <field name="plataforma" widget="radio" options="{'horizontal': true}"/>
+                            <label for="precio_min" string="Precio"/>
+                            <div class="o_row">
+                                <field name="precio_min" nolabel="1"/> a <field name="precio_max" nolabel="1"/> €
+                            </div>
+                            <field name="estado"/>
+                            <field name="todas_palabras"/>
+                            <field name="excluir" placeholder="roto, piezas, solo caja"/>
+                            <field name="incluir_reservados"/>
+                        </group>
+                        <group string="Revisión">
+                            <field name="frecuencia"/>
+                            <field name="limite"/>
+                            <field name="avisar"/>
+                            <field name="activa"/>
+                            <field name="ultima_revision"/>
+                            <field name="proxima_revision"/>
+                            <field name="ultimo_error" invisible="not ultimo_error" class="text-danger"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">La primera revisión guarda lo que ya hay sin avisar; desde entonces, cada artículo
+                        nuevo que cumpla todo el filtro llega a Telegram con su foto y enlace.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_articulo_list" model="ir.ui.view">
+        <field name="name">segunda.articulo.list</field>
+        <field name="model">segunda.articulo</field>
+        <field name="arch" type="xml">
+            <list decoration-bf="not visto and cumple" decoration-muted="not cumple" create="0">
+                <field name="create_date" string="Visto el" widget="datetime"/>
+                <field name="plataforma"/>
+                <field name="name"/>
+                <field name="precio" sum="0"/>
+                <field name="estado" optional="show"/>
+                <field name="ubicacion" optional="show"/>
+                <field name="busqueda_id" optional="show"/>
+                <field name="motivo_descartado" optional="hide"/>
+                <field name="visto" column_invisible="1"/>
+                <field name="cumple" column_invisible="1"/>
+                <button name="action_abrir" type="object" icon="fa-external-link" title="Abrir"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_articulo_kanban" model="ir.ui.view">
+        <field name="name">segunda.articulo.kanban</field>
+        <field name="model">segunda.articulo</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <field name="imagen_url"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="me-2" t-if="record.imagen_url.raw_value">
+                            <img t-att-src="record.imagen_url.raw_value" style="width:72px;height:72px;object-fit:cover" class="rounded" alt=""/>
+                        </aside>
+                        <main>
+                            <field name="name" class="fw-bold"/>
+                            <div><field name="precio"/> € · <field name="plataforma"/></div>
+                            <div class="text-muted small"><field name="busqueda_id"/></div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_articulo_form" model="ir.ui.view">
+        <field name="name">segunda.articulo.form</field>
+        <field name="model">segunda.articulo</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_abrir" type="object" string="Abrir en la plataforma" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="precio"/>
+                            <field name="plataforma"/>
+                            <field name="estado"/>
+                            <field name="estado_texto"/>
+                            <field name="ubicacion"/>
+                        </group>
+                        <group>
+                            <field name="busqueda_id"/>
+                            <field name="id_externo"/>
+                            <field name="url" widget="url"/>
+                            <field name="cumple"/>
+                            <field name="motivo_descartado" invisible="cumple"/>
+                            <field name="avisado"/>
+                            <field name="visto"/>
+                        </group>
+                    </group>
+                    <field name="descripcion"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_articulo_search" model="ir.ui.view">
+        <field name="name">segunda.articulo.search</field>
+        <field name="model">segunda.articulo</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="busqueda_id"/>
+                <filter name="cumple" string="Cumplen el filtro" domain="[('cumple', '=', True)]"/>
+                <filter name="sin_ver" string="Sin ver" domain="[('visto', '=', False)]"/>
+                <separator/>
+                <filter name="wallapop" string="Wallapop" domain="[('plataforma', '=', 'wallapop')]"/>
+                <filter name="vinted" string="Vinted" domain="[('plataforma', '=', 'vinted')]"/>
+                <group>
+                    <filter name="g_busqueda" string="Búsqueda" context="{'group_by': 'busqueda_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_busquedas" model="ir.actions.act_window">
+        <field name="name">Búsquedas</field>
+        <field name="res_model">segunda.busqueda</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Guarda tu primera búsqueda</p>
+            <p>Palabras, plataforma, precio y estado: te aviso por Telegram de cada artículo nuevo que lo cumpla.</p></field>
+    </record>
+    <record id="action_articulos" model="ir.actions.act_window">
+        <field name="name">Artículos</field>
+        <field name="res_model">segunda.articulo</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_cumple': 1}</field>
+    </record>
+</odoo>

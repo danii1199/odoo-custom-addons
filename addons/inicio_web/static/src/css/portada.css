@@ -1,0 +1,179 @@
+/* Portada (inicio_web): todo bajo .ini-app para no chocar con Bootstrap ni con los temas del sitio. */
+.ini-app {
+    /* El paisaje de detrás lo pone fondos.css; aquí, la tinta de las fichas (cambia con la hora) */
+    --ini-panel: #0f2c58;
+    --ini-texto: #fff;
+    --ini-suave: #dbe4f5;
+    --ini-borde: rgba(255, 255, 255, .18);
+    position: relative;
+    overflow: clip;
+    min-height: calc(100vh - 80px);
+    color: var(--ini-texto);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    isolation: isolate;
+    order: -1;
+}
+
+html[data-momento=amanecer] .ini-app { --ini-panel: #43264f; --ini-suave: #f3dfe6; }
+html[data-momento=dia] .ini-app { --ini-panel: #0e3f52; --ini-suave: #e0f0f2; }
+html[data-momento=atardecer] .ini-app { --ini-panel: #352045; --ini-suave: #f1dde6; }
+
+/* el panel va dentro de <main> junto al #wrap editable: siempre primero */
+main:has(> .ini-app) { display: flex; flex-direction: column; }
+main:has(> .ini-app) > .ini-app { order: -1; }
+
+/* migas de /personal («Inicio › Personal»), encima de la fecha */
+.ini-seccion { margin: 0 0 .2rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ini-suave); }
+.ini-seccion a { color: var(--ini-suave); text-decoration: none; }
+.ini-seccion a:hover { color: var(--ini-texto); }
+
+.ini-contenido { max-width: 1120px; margin: 0 auto; padding: clamp(2.5rem, 7vw, 6rem) 1.25rem 4rem; }
+
+/* ---------- cabecera: reloj + cielo ---------- */
+.ini-cabecera { display: flex; align-items: center; gap: clamp(1.25rem, 4vw, 3rem); flex-wrap: wrap; }
+.ini-reloj {
+    font-size: clamp(4rem, 13vw, 9rem); font-weight: 200; line-height: .9; letter-spacing: -.04em;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+}
+.ini-dos { animation: ini-parpadeo 2s steps(1) infinite; }
+@keyframes ini-parpadeo { 50% { opacity: .25; } }
+.ini-texto { min-width: 0; }
+.ini-fecha { margin: 0 0 .35rem; color: var(--ini-suave); text-transform: uppercase; letter-spacing: .18em; font-size: .8rem; }
+.ini-saludo { margin: 0; font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; color: var(--ini-texto); }
+.ini-saludo em { font-style: normal; color: #ffe2a8; }
+.ini-titular { margin: .5rem 0 0; min-height: 1.5em; font-size: 1.15rem; font-weight: 700; color: var(--ini-texto); text-wrap: balance; }
+/* El cielo de ahora en Madrid (portada.js): el arco que recorre el sol o la luna, con las horas en las puntas */
+.ini-cielo { width: min(22rem, 100%); aspect-ratio: 340 / 112; margin-top: .4rem; }
+.ini-cielo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ini-cielo .ini-arco { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: .1 8; opacity: .75; }
+.ini-cielo .ini-recorrido { fill: none; stroke: var(--ini-astro); stroke-width: 3.5; stroke-linecap: round; }
+.ini-cielo .ini-horizonte { stroke: #fff; stroke-width: 1.5; opacity: .5; }
+.ini-cielo .ini-halo { fill: var(--ini-astro); opacity: .25; }
+.ini-cielo .ini-astro { fill: var(--ini-astro); }
+.ini-cielo .ini-sombra { fill: #46557e; }
+.ini-cielo text { fill: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ini-cielo[data-astro=sol] { --ini-astro: #ffd45e; }
+.ini-cielo[data-astro=luna] { --ini-astro: #f3f1e4; }
+.ini-luz { margin: .5rem 0 0; min-height: 1.5em; color: var(--ini-suave); }
+
+/* ---------- visitante sin sesión ---------- */
+.ini-aviso {
+    margin-top: 2.5rem; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap; border: 1px solid var(--ini-borde); border-radius: 18px;
+    background: var(--ini-panel);
+}
+.ini-aviso p { margin: 0; color: var(--ini-suave); }
+.ini-boton {
+    padding: .6rem 1.4rem; border-radius: 999px; background: #fff; color: #14152a; font-weight: 600; text-decoration: none;
+}
+.ini-boton:hover { background: #ffe2a8; color: #14152a; }
+
+/* ---------- personalizar menú: botón flotante arriba a la derecha; el panel se abre por encima, sin empujar nada ---------- */
+/* el <details> abierto puede medir más que lo que se ve: solo responden el botón y el panel */
+.ini-ajustes { position: absolute; top: 1rem; right: 1.25rem; z-index: 10; pointer-events: none; }
+.ini-ajustes > summary, .ini-ajustes > form { pointer-events: auto; }
+.ini-ajustes summary {
+    display: block; width: fit-content; margin-left: auto; cursor: pointer; list-style: none; padding: .45rem 1rem;
+    border-radius: 999px; border: 1px solid var(--ini-borde); color: var(--ini-suave); font-size: .85rem; background: var(--ini-panel);
+}
+.ini-ajustes summary::-webkit-details-marker { display: none; }
+.ini-ajustes summary::before { content: "⚙"; margin-right: .4rem; }
+.ini-ajustes summary:hover, .ini-ajustes[open] summary { color: var(--ini-texto); border-color: rgba(255, 255, 255, .45); }
+.ini-ajustes form {
+    position: absolute; top: calc(100% + .5rem); right: 0; width: min(25rem, calc(100vw - 2.5rem));
+    max-height: calc(100dvh - 170px); overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.25rem 0;
+    border: 1px solid var(--ini-borde); border-radius: 18px; background: var(--ini-panel); box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+}
+/* «Guardar», siempre a la vista aunque la lista se desplace */
+.ini-guardar { position: sticky; bottom: 0; margin: 0 -1.25rem; padding: .8rem 1.25rem 1rem; background: var(--ini-panel); }
+@media (max-width: 575px) {   /* solo el engranaje: al lado está el reloj */
+    .ini-ajustes summary { width: 2.75rem; height: 2.75rem; padding: 0; display: grid; place-items: center; }
+    .ini-ajustes summary::before { margin: 0; font-size: 1.3rem; }
+    .ini-ajustes summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.ini-ajustes form p { margin: 0 0 .8rem; color: var(--ini-suave); font-size: .9rem; }
+/* Casillas con subniveles (también en /mi-menu, fuera de .ini-app) */
+.ini-arbol { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .5rem; color: #fff; }
+.ini-arbol > li { border-radius: 12px; background: rgba(255, 255, 255, .1); padding: .15rem .4rem; }
+.ini-arbol label, .ini-arbol .ini-rama { display: flex; align-items: center; gap: .6rem; padding: .45rem .5rem; margin: 0; font-weight: 600; }
+.ini-arbol label { cursor: pointer; border-radius: 8px; }
+.ini-arbol label:hover { background: rgba(255, 255, 255, .08); }
+.ini-arbol input { flex: none; width: 1.1rem; height: 1.1rem; accent-color: #8f7bff; }
+.ini-arbol .ini-arbol { gap: 0; margin: 0 0 .35rem 1rem; padding-left: .6rem; border-left: 2px solid rgba(255, 255, 255, .25);
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); align-items: start; }
+.ini-arbol .ini-arbol > li { background: none; padding: 0; }
+.ini-arbol .ini-arbol > li:has(> .ini-arbol) { grid-column: 1 / -1; }
+.ini-arbol .ini-arbol label { font-weight: 400; font-size: .95rem; padding-block: .35rem; }
+/* Si algo se oculta entero, lo de dentro da igual */
+.ini-arbol li:has(> label > input:not(:checked)) > .ini-arbol { opacity: .45; }
+.ini-ajustes .ini-boton { border: 0; }
+
+/* ---------- tarjetas ---------- */
+.ini-tarjetas {
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.ini-tarjeta {
+    --acento: #8f7bff; --x: 50%; --y: 50%;
+    position: relative; overflow: hidden; min-height: 190px; padding: 1.4rem 1.4rem 1.2rem;
+    display: flex; flex-direction: column; border-radius: 22px;
+    border: 1px solid var(--ini-borde);
+    background:
+        radial-gradient(320px circle at var(--x) var(--y), color-mix(in srgb, var(--acento) 22%, transparent), transparent 60%),
+        var(--ini-panel);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.ini-tarjeta:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--acento) 55%, transparent);
+    box-shadow: 0 18px 40px -18px color-mix(in srgb, var(--acento) 70%, transparent);
+}
+.ini-fuerta { --acento: #ffb347; }
+.ini-dbd { --acento: #e5383b; }
+.ini-ow { --acento: #f99e1a; }
+.ini-gastos { --acento: #2dd4a8; }
+.ini-coche { --acento: #3fa7ff; }
+.ini-radar { --acento: #7c4dff; }
+.ini-personal { --acento: #ffd166; }
+.ini-juegos { --acento: #f99e1a; }
+.ini-ig { --acento: #e1306c; }
+.ini-economia { --acento: #2bb673; }
+
+/* el enlace cubre la tarjeta entera; el enlace "extra" queda por encima */
+.ini-enlace { position: absolute; inset: 0; z-index: 1; }
+.ini-imagen {
+    position: absolute; inset: 0; z-index: -1; background-size: cover; background-position: center 25%;
+    opacity: .28; transition: opacity .3s ease, transform .6s ease;
+    mask-image: linear-gradient(to left, #000 10%, transparent 85%);
+}
+.ini-tarjeta:hover .ini-imagen { opacity: .45; transform: scale(1.04); }
+
+.ini-marca {
+    align-self: flex-start; min-width: 2.6rem; height: 2.6rem; padding: 0 .6rem; border-radius: 12px;
+    display: inline-grid; place-items: center; font-weight: 800; font-size: .95rem; letter-spacing: .02em;
+    color: #14152a; background: var(--acento);
+}
+.ini-tarjeta h2 { margin: 1.1rem 0 .3rem; font-size: 1.35rem; font-weight: 700; color: var(--ini-texto); }
+.ini-dato { margin: 0; color: var(--ini-suave); }
+.ini-dato.ini-verde { color: #4be3b4; font-weight: 600; }
+.ini-dato.ini-rojo { color: #ffa3ab; font-weight: 600; }
+.ini-dato.ini-ambar { color: #ffc861; font-weight: 600; }
+.ini-extra {
+    position: relative; z-index: 2; margin: auto 0 0; padding-top: 1rem; font-size: .88rem;
+    color: color-mix(in srgb, var(--acento) 55%, #fff); text-decoration: none;
+}
+a.ini-extra:hover { text-decoration: underline; color: #fff; }
+
+.ini-semana { display: flex; gap: .35rem; margin-top: auto; padding-top: 1rem; }
+.ini-semana span {
+    width: 1.75rem; height: 1.75rem; border-radius: 8px; display: grid; place-items: center;
+    font-size: .72rem; font-weight: 700; color: var(--ini-suave); background: rgba(255, 255, 255, .13);
+}
+.ini-semana span.hecho { background: var(--acento); color: #1b1300; }
+.ini-semana span.hoy { outline: 2px solid color-mix(in srgb, var(--acento) 70%, transparent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ini-dos { animation: none; }
+    .ini-tarjeta, .ini-imagen { transition: none; }
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Envíos reales a Telegram y n8n: activados al instalar. En bases de pruebas, apágalos en Ajustes → Conectores. -->
+<odoo noupdate="1">
+    <record id="param_envios_activos" model="ir.config_parameter">
+        <field name="key">conectores.envios_activos</field>
+        <field name="value">1</field>
+    </record>
+</odoo>

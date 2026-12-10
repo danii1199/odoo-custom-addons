@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vehículo -->
+    <record id="view_vehiculo_form" model="ir.ui.view">
+        <field name="name">coche.vehiculo.form</field>
+        <field name="model">coche.vehiculo</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_repostar" type="object" string="⛽ Repostaje rápido" class="btn-primary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="marca"/>
+                            <field name="modelo"/>
+                            <field name="anio"/>
+                            <field name="matricula"/>
+                            <field name="fecha_matriculacion"/>
+                            <field name="combustible"/>
+                        </group>
+                        <group>
+                            <field name="km_actuales"/>
+                            <field name="km_manual"/>
+                            <field name="consumo_medio"/>
+                            <field name="coste_km_medio"/>
+                            <field name="gasto_combustible"/>
+                            <field name="gasto_mantenimiento"/>
+                        </group>
+                    </group>
+                    <h3>Próximos vencimientos</h3>
+                    <field name="vencimientos" nolabel="1"/>
+                    <notebook>
+                        <page string="Repostajes" name="repostajes">
+                            <field name="repostaje_ids" context="{'default_vehiculo_id': id}">
+                                <list editable="top">
+                                    <field name="fecha"/>
+                                    <field name="km"/>
+                                    <field name="litros"/>
+                                    <field name="importe" sum="Total"/>
+                                    <field name="precio_litro"/>
+                                    <field name="lleno"/>
+                                    <field name="consumo" readonly="1"/>
+                                    <field name="coste_km" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mantenimiento" name="mantenimiento">
+                            <field name="mantenimiento_ids" context="{'default_vehiculo_id': id}">
+                                <list decoration-danger="vigente and estado_aviso == 'vencido'"
+                                      decoration-warning="vigente and estado_aviso == 'proximo'" decoration-muted="not vigente">
+                                    <field name="fecha"/>
+                                    <field name="tipo_id"/>
+                                    <field name="km"/>
+                                    <field name="importe" sum="Total"/>
+                                    <field name="taller"/>
+                                    <field name="proxima_fecha"/>
+                                    <field name="proximo_km"/>
+                                    <field name="vigente" column_invisible="1"/>
+                                    <field name="estado_aviso"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_vehiculo_list" model="ir.ui.view">
+        <field name="name">coche.vehiculo.list</field>
+        <field name="model">coche.vehiculo</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="matricula"/>
+                <field name="km_actuales"/>
+                <field name="consumo_medio"/>
+                <field name="coste_km_medio"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Repostajes -->
+    <record id="view_repostaje_form" model="ir.ui.view">
+        <field name="name">coche.repostaje.form</field>
+        <field name="model">coche.repostaje</field>
+        <field name="arch" type="xml">
+            <form string="Repostaje">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="vehiculo_id"/>
+                            <field name="fecha"/>
+                            <field name="km"/>
+                            <field name="lleno"/>
+                            <field name="gasolinera"/>
+                        </group>
+                        <group string="Con dos de los tres basta">
+                            <field name="litros"/>
+                            <field name="importe"/>
+                            <field name="precio_litro"/>
+                        </group>
+                    </group>
+                    <group invisible="not km_recorridos">
+                        <group>
+                            <field name="km_recorridos"/>
+                            <field name="consumo"/>
+                        </group>
+                        <group>
+                            <field name="litros_tramo"/>
+                            <field name="coste_km"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_repostaje_list" model="ir.ui.view">
+        <field name="name">coche.repostaje.list</field>
+        <field name="model">coche.repostaje</field>
+        <field name="arch" type="xml">
+            <list editable="top">
+                <field name="fecha"/>
+                <field name="vehiculo_id" optional="hide"/>
+                <field name="km"/>
+                <field name="litros" sum="Litros"/>
+                <field name="importe" sum="Total"/>
+                <field name="precio_litro"/>
+                <field name="lleno"/>
+                <field name="km_recorridos" optional="show"/>
+                <field name="consumo"/>
+                <field name="coste_km"/>
+                <field name="gasolinera" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_repostaje_graph" model="ir.ui.view">
+        <field name="name">coche.repostaje.graph</field>
+        <field name="model">coche.repostaje</field>
+        <field name="arch" type="xml">
+            <graph type="line" sample="1">
+                <field name="fecha" interval="month"/>
+                <field name="consumo" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="view_repostaje_pivot" model="ir.ui.view">
+        <field name="name">coche.repostaje.pivot</field>
+        <field name="model">coche.repostaje</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="fecha" interval="month" type="row"/>
+                <field name="importe" type="measure"/>
+                <field name="litros" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Mantenimiento -->
+    <record id="view_mantenimiento_form" model="ir.ui.view">
+        <field name="name">coche.mantenimiento.form</field>
+        <field name="model">coche.mantenimiento</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Vencido" bg_color="text-bg-danger" invisible="not vigente or estado_aviso != 'vencido'"/>
+                    <widget name="web_ribbon" title="Próximo" bg_color="text-bg-warning" invisible="not vigente or estado_aviso != 'proximo'"/>
+                    <group>
+                        <group string="Hecho">
+                            <field name="vehiculo_id"/>
+                            <field name="tipo_id"/>
+                            <field name="fecha"/>
+                            <field name="km"/>
+                            <field name="importe"/>
+                            <field name="taller"/>
+                            <field name="adjunto" filename="adjunto_nombre"/>
+                            <field name="adjunto_nombre" invisible="1"/>
+                        </group>
+                        <group string="Próximo vencimiento">
+                            <field name="proxima_fecha"/>
+                            <field name="proximo_km"/>
+                            <field name="resumen_proximo"/>
+                            <field name="estado_aviso"/>
+                            <field name="vigente"/>
+                            <field name="aviso_proximo"/>
+                            <field name="aviso_vencido"/>
+                        </group>
+                    </group>
+                    <field name="notas" placeholder="Notas…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_mantenimiento_list" model="ir.ui.view">
+        <field name="name">coche.mantenimiento.list</field>
+        <field name="model">coche.mantenimiento</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="vigente and estado_aviso == 'vencido'" decoration-warning="vigente and estado_aviso == 'proximo'"
+                  decoration-muted="not vigente">
+                <field name="fecha"/>
+                <field name="tipo_id"/>
+                <field name="vehiculo_id" optional="hide"/>
+                <field name="km"/>
+                <field name="importe" sum="Total"/>
+                <field name="taller" optional="show"/>
+                <field name="proxima_fecha"/>
+                <field name="proximo_km"/>
+                <field name="resumen_proximo" optional="show"/>
+                <field name="vigente" column_invisible="1"/>
+                <field name="estado_aviso"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mantenimiento_calendar" model="ir.ui.view">
+        <field name="name">coche.mantenimiento.calendar</field>
+        <field name="model">coche.mantenimiento</field>
+        <field name="arch" type="xml">
+            <calendar date_start="proxima_fecha" mode="month" color="tipo_id" quick_create="0" event_open_popup="1">
+                <field name="tipo_id"/>
+                <field name="resumen_proximo"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_mantenimiento_search" model="ir.ui.view">
+        <field name="name">coche.mantenimiento.search</field>
+        <field name="model">coche.mantenimiento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tipo_id"/>
+                <filter name="vigentes" string="Vigentes (próximos vencimientos)" domain="[('vigente', '=', True)]"/>
+                <group>
+                    <filter name="g_tipo" string="Tipo" context="{'group_by': 'tipo_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_tipo_list" model="ir.ui.view">
+        <field name="name">coche.mantenimiento.tipo.list</field>
+        <field name="model">coche.mantenimiento.tipo</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="icono"/>
+                <field name="name"/>
+                <field name="intervalo_km"/>
+                <field name="intervalo_meses"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_vehiculos" model="ir.actions.act_window">
+        <field name="name">Mi coche</field>
+        <field name="res_model">coche.vehiculo</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_repostajes" model="ir.actions.act_window">
+        <field name="name">Repostajes</field>
+        <field name="res_model">coche.repostaje</field>
+        <field name="view_mode">list,graph,pivot,form</field>
+    </record>
+    <record id="action_mantenimientos" model="ir.actions.act_window">
+        <field name="name">Mantenimiento</field>
+        <field name="res_model">coche.mantenimiento</field>
+        <field name="view_mode">list,form,calendar</field>
+    </record>
+    <record id="action_calendario" model="ir.actions.act_window">
+        <field name="name">Calendario de vencimientos</field>
+        <field name="res_model">coche.mantenimiento</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="context">{'search_default_vigentes': 1}</field>
+    </record>
+    <record id="action_tipos" model="ir.actions.act_window">
+        <field name="name">Tipos de mantenimiento</field>
+        <field name="res_model">coche.mantenimiento.tipo</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_root" name="Coche" groups="group_user" web_icon="diario_coche,static/description/icon.png" sequence="41"/>
+    <menuitem id="menu_vehiculos" name="Mi coche" parent="menu_root" action="action_vehiculos" sequence="1"/>
+    <menuitem id="menu_repostajes" name="Repostajes" parent="menu_root" action="action_repostajes" sequence="2"/>
+    <menuitem id="menu_mantenimientos" name="Mantenimiento" parent="menu_root" action="action_mantenimientos" sequence="3"/>
+    <menuitem id="menu_calendario" name="Calendario" parent="menu_root" action="action_calendario" sequence="4"/>
+    <menuitem id="menu_tipos" name="Tipos" parent="menu_root" action="action_tipos" sequence="9"/>
+</odoo>

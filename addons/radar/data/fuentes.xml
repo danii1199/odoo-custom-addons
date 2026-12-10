@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fuentes iniciales. Comprobado el 2026-12-08: Entradas.com, See Tickets (en España redirige a Entradas.com) y Dice
+     rechazan los navegadores automatizados (403 / reto antibots), y no se intenta saltar: quedan apagadas.
+     Wegow se lee, pero su web devuelve pocos eventos. Ticketmaster va por su API oficial (TICKETMASTER_API_KEY). -->
+<odoo noupdate="1">
+    <record id="fuente_ticketmaster" model="radar.fuente">
+        <field name="name">Ticketmaster</field><field name="sequence">1</field>
+        <field name="plataforma">ticketmaster</field>
+        <field name="notas">API oficial Discovery (gratis en developer.ticketmaster.com). También da el estado de venta, preventas y apertura.</field>
+    </record>
+    <record id="fuente_wegow" model="radar.fuente">
+        <field name="name">Wegow</field><field name="sequence">2</field>
+        <field name="plataforma">wegow</field>
+        <field name="notas">Lee la ficha del artista en wegow.com. En diciembre de 2026 su web mostraba pocos eventos.</field>
+    </record>
+    <record id="fuente_laganzua" model="radar.fuente">
+        <field name="name">La Ganzúa</field><field name="sequence">2</field>
+        <field name="plataforma">laganzua</field>
+        <field name="notas">Agenda de conciertos de laganzua.net: da las fechas, la sala y el precio, pero no si quedan entradas.</field>
+    </record>
+    <record id="fuente_entradas" model="radar.fuente">
+        <field name="name">Entradas.com</field><field name="sequence">3</field>
+        <field name="plataforma">entradas</field><field name="activa" eval="False"/>
+        <field name="notas">Bloquea navegadores automatizados (403). Para usarla haría falta su API de afiliados (Eventim).</field>
+    </record>
+    <record id="fuente_seetickets" model="radar.fuente">
+        <field name="name">See Tickets</field><field name="sequence">4</field>
+        <field name="plataforma">seetickets</field><field name="activa" eval="False"/>
+        <field name="notas">En España redirige a Entradas.com (mismo grupo) y bloquea navegadores automatizados.</field>
+    </record>
+    <record id="fuente_dice" model="radar.fuente">
+        <field name="name">Dice</field><field name="sequence">5</field>
+        <field name="plataforma">dice</field><field name="activa" eval="False"/>
+        <field name="notas">Protegida con reto antibots (Cloudflare): no se lee de forma automática. Dice tiene API para socios.</field>
+    </record>
+</odoo>

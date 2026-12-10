@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una sola app «Radar» en el backend con sus tres partes (el usuario lo gestiona todo desde la web /radar). -->
+<odoo>
+    <menuitem id="menu_root" name="Radar" groups="group_user" web_icon="radar,static/description/icon.png" sequence="43"/>
+
+    <menuitem id="menu_precios" name="Precios" parent="menu_root" sequence="1"/>
+    <menuitem id="menu_productos" name="Productos" parent="menu_precios" action="action_productos" sequence="1"/>
+    <menuitem id="menu_historico" name="Gráfica" parent="menu_precios" action="action_historico" sequence="2"/>
+
+    <menuitem id="menu_segunda_mano" name="Segunda mano" parent="menu_root" sequence="2"/>
+    <menuitem id="menu_busquedas" name="Búsquedas" parent="menu_segunda_mano" action="action_busquedas" sequence="1"/>
+    <menuitem id="menu_articulos" name="Artículos" parent="menu_segunda_mano" action="action_articulos" sequence="2"/>
+
+    <menuitem id="menu_conciertos" name="Conciertos" parent="menu_root" sequence="3"/>
+    <menuitem id="menu_eventos" name="Eventos" parent="menu_conciertos" action="action_eventos" sequence="1"/>
+    <menuitem id="menu_artistas" name="Artistas" parent="menu_conciertos" action="action_artistas" sequence="2"/>
+    <menuitem id="menu_fuentes" name="Fuentes" parent="menu_conciertos" action="action_fuentes" sequence="3"/>
+</odoo>

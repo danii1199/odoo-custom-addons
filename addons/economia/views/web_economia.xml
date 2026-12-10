@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Economía: Resumen, Cuentas, Movimientos, Recibos y Presupuesto (controllers/economia.py, cuentas.py y gastos.py).
+     Cuotas tiene las suyas en web_cuotas.xml. Todo se gestiona desde aquí (sin backend). Marco y CSS comunes:
+     conectores.web_pagina (.cx-*), más static/src/css/economia.css (.eco-*). El selector de banco («Todos · un banco ·
+     otro…») son las pestañas de la página. -->
+<odoo>
+    <!-- ════════ Resumen ════════ -->
+    <template id="web_resumen" name="Economía: resumen">
+        <t t-call="conectores.web_pagina" titulo="'Economía'" acento="acento" pestanas="pestanas" actual="actual"
+           subtitulo="(banco or 'Todas las cuentas') + ' · ' + nombre_mes_actual">
+            <section t-if="sin_cuentas" class="cx-bloque">
+                <h2>👋 Para empezar</h2>
+                <p class="cx-suave">Conecta tus bancos (solo lectura: nadie puede mover dinero desde aquí) o crea una
+                    cuenta a mano en <a href="/economia/cuentas">Cuentas</a>. Los gastos e ingresos en efectivo, o lo que te
+                    den, se apuntan en <a href="/economia/movimientos">Movimientos</a>.</p>
+            </section>
+            <section class="cx-cifras">
+                <div class="cx-cifra"><strong t-out="euros(patrimonio)"/><span t-out="banco and ('saldo en ' + banco) or 'lo que tienes'"/></div>
+                <div class="cx-cifra"><strong class="eco-mas" t-out="euros(mes['ingresos'])"/><span>ingresos del mes</span></div>
+                <div class="cx-cifra"><strong class="eco-menos" t-out="euros(mes['gastos'])"/><span>gastos del mes</span></div>
+                <div class="cx-cifra"><strong t-att-class="mes['ahorro'] &gt;= 0 and 'eco-mas' or 'eco-menos'" t-out="euros(mes['ahorro'])"/><span>ahorro del mes</span></div>
+            </section>
+
+            <section t-if="por_banco" class="cx-bloque">
+                <h2>Por banco</h2>
+                <ul class="cx-lista">
+                    <li t-foreach="por_banco" t-as="b" class="cx-fila">
+                        <div class="cx-fila-principal"><a t-att-href="b[2]" t-out="b[0]"/></div>
+                        <span class="cx-importe" t-out="euros(b[1])"/>
+                    </li>
+                </ul>
+            </section>
+
+            <section t-if="evolucion" class="cx-bloque">
+                <h2>Evolución del saldo</h2>
+                <t t-out="evolucion"/>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>Gastos por categoría</h2>
+                <t t-set="max_gasto" t-value="(filas and filas[0][1]) or 1"/>
+                <ul t-if="filas" class="cx-lista">
+                    <li t-foreach="filas" t-as="f" class="cx-fila">
+                        <t t-set="pasado" t-value="f[0].presupuesto and f[1] &gt; f[0].presupuesto"/>
+                        <div class="cx-fila-principal">
+                            <span t-out="f[0].display_name"/>
+                            <small t-if="f[0].presupuesto"><t t-out="euros(f[1])"/> de <t t-out="euros(f[0].presupuesto)"/>
+                                <t t-if="pasado"> · ⚠ te has pasado <t t-out="euros(f[1] - f[0].presupuesto)"/></t>
+                                <t t-else=""> · quedan <t t-out="euros(f[0].presupuesto - f[1])"/></t></small>
+                            <div t-att-class="'eco-barra' + (pasado and ' eco-pasado' or '')">
+                                <span t-attf-style="width: #{int(min(100, f[1] * 100 / (f[0].presupuesto or max_gasto)))}%"/></div>
+                        </div>
+                        <span class="cx-importe" t-out="euros(f[1])"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Sin gastos este mes.</p>
+                <p t-if="sin_categoria" class="cx-suave mt-2">
+                    <a t-att-href="sin_categoria_url"><t t-out="sin_categoria"/> movimientos sin categoría</a>: clasifícalos (y crea reglas) para que salgan aquí.</p>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>Últimos meses</h2>
+                <div class="eco-meses">
+                    <t t-foreach="meses" t-as="m">
+                        <div class="eco-mes">
+                            <span t-out="nombre_mes(m['mes'])[:3] + ' ' + str(m['mes'].year)[2:]"/>
+                            <div>
+                                <div class="eco-barra eco-ingreso"><span t-attf-style="width: #{int(m['ingresos'] * 100 / max_mes)}%"/></div>
+                                <div class="eco-barra eco-gasto"><span t-attf-style="width: #{int(m['gastos'] * 100 / max_mes)}%"/></div>
+                            </div>
+                            <strong t-att-class="m['ahorro'] &gt;= 0 and 'eco-mas' or 'eco-menos'" t-out="euros(m['ahorro'])"
+                                    t-att-title="'Ingresos %s · gastos %s' % (euros(m['ingresos']), euros(m['gastos']))"/>
+                        </div>
+                    </t>
+                </div>
+                <p class="cx-suave mt-2"><span class="eco-mas">■</span> ingresos · <span class="eco-menos">■</span> gastos · a la derecha, lo ahorrado</p>
+            </section>
+
+            <section class="cx-bloque">
+                <div class="eco-total"><h2>Próximos recibos</h2>
+                    <a href="/economia/recibos" class="cx-suave">Fijos: <t t-out="euros(fijos_mes)"/> al mes →</a></div>
+                <ul t-if="proximos" class="cx-lista">
+                    <li t-foreach="proximos" t-as="r" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="r.name"/><small t-out="fecha(r.proxima_fecha)"/></div>
+                        <span class="cx-importe" t-out="euros(r.importe)"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Nada en el próximo mes.</p>
+            </section>
+
+            <section t-if="not banco" class="cx-bloque">
+                <div class="eco-total"><h2>Te deben (cuotas)</h2>
+                    <a href="/economia/cuotas" class="cx-importe" t-out="euros(cuotas_total)"/></div>
+                <ul t-if="cuotas_pendientes" class="cx-lista">
+                    <li t-foreach="cuotas_pendientes[:8]" t-as="c" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="c.participante_id.name"/>
+                            <small><t t-out="c.suscripcion_id.name"/> · <t t-out="nombre_mes(c.mes)"/></small></div>
+                        <span class="cx-importe" t-out="euros(c.importe)"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Nadie te debe nada.</p>
+            </section>
+        </t>
+    </template>
+
+    <!-- ════════ Cuentas ════════ -->
+    <template id="web_cuenta_formulario" name="Economía: formulario de cuenta">
+        <form t-att-action="c and ('/economia/cuenta/%s' % c.id) or '/economia/cuenta/nueva'" method="post" class="cx-formulario">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <label>Nombre <input type="text" name="name" required="" maxlength="100" t-att-value="c and c.name" placeholder="Hucha, Efectivo, Cuenta ahorro…"/></label>
+            <label>Tipo
+                <select name="tipo">
+                    <option t-foreach="tipos" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="(c and c.tipo == o[0]) or None"/>
+                </select></label>
+            <t t-if="not c or c.modo != 'api'">
+                <label>Banco (agrupa) <input type="text" name="banco" maxlength="80" list="eco_bancos" t-att-value="c and c.banco or 'Efectivo'"/></label>
+                <label>IBAN (opcional) <input type="text" name="iban" maxlength="40" t-att-value="c and c.iban"/></label>
+                <label>Saldo de hoy (€) <input type="text" name="saldo" inputmode="decimal" t-att-value="c and decimal_campo(c.saldo)"/></label>
+            </t>
+            <label t-if="not c">Cómo se lleva
+                <select name="modo">
+                    <option value="manual">A mano (mueven el saldo los gastos e ingresos que apuntes)</option>
+                    <option value="extracto">Con extractos del banco</option>
+                </select></label>
+            <label class="cx-casilla"><input type="checkbox" name="incluir" value="1" t-att-checked="(not c or c.incluir) or None"/> Contar en el total</label>
+            <label t-if="c" class="cx-casilla"><input type="checkbox" name="activa" value="1" t-att-checked="c.activa or None"/> Activa</label>
+            <div class="cx-acciones"><button type="submit" class="cx-boton" t-out="c and 'Guardar' or 'Crear'"/></div>
+        </form>
+    </template>
+
+    <template id="web_cuentas" name="Economía: cuentas">
+        <t t-call="conectores.web_pagina" titulo="'Cuentas'" acento="acento" pestanas="pestanas" actual="actual"
+           subtitulo="(banco or 'Todos los bancos') + ' · ' + euros(total)">
+            <datalist id="eco_bancos"><option t-foreach="bancos" t-as="b" t-att-value="b"/></datalist>
+            <section class="cx-cifras">
+                <div class="cx-cifra"><strong t-out="euros(total)"/><span t-out="banco and ('total en ' + banco) or 'total de todo'"/></div>
+                <t t-if="not banco"><div t-foreach="grupos" t-as="g" class="cx-cifra"><strong t-out="euros(g[2])"/><span t-out="g[0]"/></div></t>
+            </section>
+            <div t-if="any(c.modo == 'api' for g in grupos for c in g[1])" class="cx-acciones mb-3">
+                <t t-call="conectores.web_accion" accion="'/economia/sincronizar'" texto="'🔄 Sincronizar ya'"/>
+                <span class="cx-suave">Se sincroniza sola cada 6 horas.</span>
+            </div>
+
+            <section t-foreach="grupos" t-as="g" class="cx-bloque">
+                <div class="eco-total"><h2 t-out="g[0]"/><span class="cx-importe" t-out="euros(g[2])"/></div>
+                <ul class="cx-lista">
+                    <li t-foreach="g[1]" t-as="c" t-att-class="'cx-fila' + (not c.activa and ' cx-hecho' or '')">
+                        <div class="cx-fila-principal">
+                            <span t-out="c.name"/>
+                            <small>
+                                <t t-out="modos.get(c.modo)"/><t t-if="c.iban"> · ···<t t-out="c.iban[-4:]"/></t>
+                                <t t-if="c.saldo_fecha"> · <t t-out="fecha(c.saldo_fecha, True)"/></t>
+                                <t t-if="not c.incluir"> · fuera del total</t><t t-if="not c.activa"> · desactivada</t>
+                            </small>
+                            <small t-if="c.ultimo_error" class="eco-menos">⚠ <t t-out="c.ultimo_error"/></small>
+                        </div>
+                        <span class="cx-importe" t-out="euros(c.saldo)"/>
+                        <details class="cx-editar">
+                            <summary>✏️ Editar · extracto</summary>
+                            <t t-call="economia.web_cuenta_formulario" c="c" tipos="tipos"/>
+                            <form t-att-action="'/economia/cuenta/%s/extracto' % c.id" method="post" enctype="multipart/form-data" class="cx-formulario mt-2">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label class="cx-ancho">Extracto del banco (Excel, CSV o Norma 43)
+                                    <input type="file" name="archivo" required="" accept=".xlsx,.xls,.csv,.txt,.n43,.aeb,.q43"/></label>
+                                <div class="cx-acciones"><button type="submit" class="cx-boton cx-boton-borde">⬆ Importar movimientos</button></div>
+                            </form>
+                            <div class="cx-acciones mt-2">
+                                <t t-if="c.modo == 'api'" t-call="conectores.web_accion" accion="'/economia/cuenta/%s/sincronizar' % c.id"
+                                   texto="'🔄 Sincronizar'" clase="'cx-boton-borde'"/>
+                                <t t-else="" t-call="conectores.web_borrar" accion="'/economia/cuenta/%s/borrar' % c.id"
+                                   texto="'🗑 Borrar con sus movimientos'"/>
+                            </div>
+                        </details>
+                    </li>
+                </ul>
+            </section>
+            <p t-if="not grupos" class="cx-vacio cx-bloque">Todavía no hay cuentas: conecta un banco o crea una a mano.</p>
+
+            <section class="cx-bloque">
+                <h2>🏦 Bancos conectados</h2>
+                <p class="cx-suave">Solo lectura (PSD2, por Enable Banking): saldos y movimientos, sin poder hacer
+                    operaciones. El banco da el permiso por unos meses; antes de que caduque te aviso por Telegram para renovarlo.</p>
+                <ul t-if="conexiones" class="cx-lista mt-2">
+                    <li t-foreach="conexiones" t-as="x" class="cx-fila">
+                        <div class="cx-fila-principal">
+                            <span t-out="x.name"/>
+                            <small>
+                                <t t-if="x.estado == 'activa' and x.valido_hasta">Permiso hasta <t t-out="fecha(x.valido_hasta)"/> (<t t-out="x.dias_restantes"/> días)</t>
+                                <t t-else="" t-out="estados.get(x.estado)"/>
+                                · <t t-out="len(x.cuenta_ids)"/> cuentas
+                            </small>
+                            <small t-if="x.ultimo_error" class="eco-menos">⚠ <t t-out="x.ultimo_error"/></small>
+                        </div>
+                        <span t-att-class="'cx-etiqueta ' + {'activa': 'cx-verde', 'pendiente': 'cx-ambar'}.get(x.estado, 'cx-rojo')"
+                              t-out="estados.get(x.estado)"/>
+                        <div class="cx-acciones">
+                            <t t-if="configurado" t-call="conectores.web_accion" accion="'/economia/banco/conectar'"
+                               texto="x.estado == 'activa' and '↻ Renovar permiso' or '🔗 Conectar otra vez'" nombre="'banco'" valor="x.name"
+                               clase="x.estado == 'activa' and 'cx-boton-borde' or ''"/>
+                            <t t-call="conectores.web_borrar" accion="'/economia/conexion/%s/borrar' % x.id" texto="'Retirar permiso'"/>
+                        </div>
+                    </li>
+                </ul>
+                <form t-if="configurado" action="/economia/banco/conectar" method="post" class="cx-formulario mt-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Banco
+                        <input type="text" name="banco" required="" maxlength="80" list="eco_bancos" autocomplete="off"
+                               placeholder="Su nombre en Enable Banking"/></label>
+                    <datalist id="eco_bancos"><option t-foreach="conectables" t-as="b" t-att-value="b"/></datalist>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">🔗 Conectar (te lleva al banco)</button></div>
+                </form>
+                <p t-else="" class="cx-suave mt-2">⚙ Falta configurar Enable Banking en el servidor (la aplicación y su
+                    clave). Mientras, puedes subir los extractos que descargas de la web del banco.
+                    Dirección de vuelta a registrar: <code class="eco-url" t-out="url_vuelta"/></p>
+            </section>
+
+            <details class="cx-bloque">
+                <summary>➕ Nueva cuenta (efectivo, hucha, otro banco…)</summary>
+                <t t-call="economia.web_cuenta_formulario" c="False" tipos="tipos"/>
+            </details>
+        </t>
+    </template>
+
+    <!-- ════════ Movimientos ════════ -->
+    <template id="web_movimientos" name="Economía: movimientos">
+        <t t-call="conectores.web_pagina" titulo="'Movimientos'" acento="acento" pestanas="pestanas" actual="actual"
+           subtitulo="nombre_mes(mes).capitalize() + ' · ' + (banco or 'todas las cuentas')">
+            <nav class="cx-acciones mb-3" aria-label="Meses">
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-att-href="anterior">← Mes anterior</a>
+                <a t-if="not es_mes_actual" class="cx-boton cx-boton-borde cx-boton-mini" t-att-href="este_mes">Este mes</a>
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-att-href="siguiente">Mes siguiente →</a>
+            </nav>
+            <section class="cx-cifras">
+                <div class="cx-cifra"><strong class="eco-mas" t-out="euros(resumen['ingresos'])"/><span>ingresos</span></div>
+                <div class="cx-cifra"><strong class="eco-menos" t-out="euros(resumen['gastos'])"/><span>gastos</span></div>
+                <div class="cx-cifra"><strong t-att-class="resumen['ahorro'] &gt;= 0 and 'eco-mas' or 'eco-menos'" t-out="euros(resumen['ahorro'])"/><span>ahorro</span></div>
+            </section>
+
+            <details class="cx-bloque">
+                <summary>➕ Apuntar un gasto o un ingreso</summary>
+                <form action="/economia/movimiento/nuevo" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="volver" t-att-value="actual"/>
+                    <label>Es un
+                        <select name="tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+                    <label>Importe (€) <input type="text" name="importe" required="" inputmode="decimal"/></label>
+                    <label class="cx-ancho">Concepto <input type="text" name="concepto" required="" maxlength="300" placeholder="Cena con amigos · Ayuda con un recado"/></label>
+                    <label>Fecha <input type="date" name="fecha" t-att-value="hoy"/></label>
+                    <label>Categoría
+                        <select name="categoria_id">
+                            <option value="">Sin categoría</option>
+                            <option t-foreach="categorias.filtered(lambda c: c.tipo != 'traspaso')" t-as="k" t-att-value="k.id"
+                                    t-out="k.display_name + (k.tipo == 'ingreso' and ' (ingreso)' or '')"/>
+                        </select></label>
+                    <label>Cuenta
+                        <select name="cuenta_id">
+                            <option value="">Ninguna</option>
+                            <option t-foreach="cuentas" t-as="k" t-att-value="k.id" t-out="'%s · %s' % (k.banco, k.name)"/>
+                        </select></label>
+                    <label>Nota <input type="text" name="nota" maxlength="300"/></label>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Apuntar</button></div>
+                </form>
+                <p class="cx-suave mt-2">En una cuenta «a mano» (efectivo, hucha) el saldo se mueve solo. En una cuenta del
+                    banco, apúntalo solo si el banco no lo va a traer.</p>
+            </details>
+
+            <form action="/economia/movimientos" method="get" class="eco-filtros cx-formulario">
+                <input t-if="banco" type="hidden" name="banco" t-att-value="banco"/>
+                <input t-if="not es_mes_actual" type="hidden" name="mes" t-att-value="'%04d-%02d' % (mes.year, mes.month)"/>
+                <label>Buscar <input type="text" name="q" t-att-value="q" maxlength="80"/></label>
+                <label>Categoría
+                    <select name="categoria">
+                        <option value="">Todas</option>
+                        <option value="sin" t-att-selected="(filtro_cat == 'sin') or None">Sin categoría</option>
+                        <option t-foreach="categorias" t-as="k" t-att-value="k.id" t-out="k.display_name"
+                                t-att-selected="(filtro_cat == str(k.id)) or None"/>
+                    </select></label>
+                <button type="submit" class="cx-boton cx-boton-borde">Filtrar</button>
+            </form>
+
+            <section class="cx-bloque">
+                <ul t-if="lista" class="cx-lista">
+                    <li t-foreach="lista" t-as="m" t-att-class="'cx-fila' + (m.tipo == 'traspaso' and ' cx-hecho' or '')">
+                        <div class="cx-fila-principal">
+                            <span t-out="m.concepto"/>
+                            <small>
+                                <t t-out="fecha(m.fecha)"/>
+                                <t t-if="m.cuenta_id"> · <t t-out="m.cuenta_id.banco"/> · <t t-out="m.cuenta_id.name"/></t>
+                                · <t t-out="m.categoria_id.display_name or 'Sin categoría'"/>
+                                <t t-if="m.origen == 'manual'"> · ✍ a mano</t>
+                                <t t-if="m.recibo_id"> · 🔁 <t t-out="m.recibo_id.name"/></t>
+                            </small>
+                            <small t-if="m.contraparte and m.contraparte not in m.concepto" t-out="m.contraparte"/>
+                            <small t-if="m.nota">📝 <t t-out="m.nota"/></small>
+                        </div>
+                        <span t-att-class="'cx-importe ' + (m.importe &lt; 0 and 'eco-menos' or 'eco-mas')" t-out="euros(m.importe)"/>
+                        <details class="cx-editar">
+                            <summary>✏️ Categoría y nota</summary>
+                            <form t-att-action="'/economia/movimiento/%s' % m.id" method="post" class="cx-formulario">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="volver" t-att-value="actual"/>
+                                <label>Categoría
+                                    <select name="categoria_id">
+                                        <option value="">Sin categoría</option>
+                                        <option t-foreach="categorias" t-as="k" t-att-value="k.id" t-out="k.display_name"
+                                                t-att-selected="(k == m.categoria_id) or None"/>
+                                    </select></label>
+                                <label>Y a partir de ahora, si el concepto contiene
+                                    <input type="text" name="regla" maxlength="80" placeholder="(opcional) p. ej. MERCADONA"/></label>
+                                <t t-if="m.origen == 'manual'">
+                                    <label>Importe (€) <input type="text" name="importe" inputmode="decimal" t-att-value="decimal_campo(abs(m.importe))"/></label>
+                                    <label>Concepto <input type="text" name="concepto" maxlength="300" t-att-value="m.concepto"/></label>
+                                    <label>Fecha <input type="date" name="fecha" t-att-value="m.fecha"/></label>
+                                </t>
+                                <label>Nota <input type="text" name="nota" maxlength="300" t-att-value="m.nota"/></label>
+                                <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                            </form>
+                            <form t-if="m.origen != 'banco'" t-att-action="'/economia/movimiento/%s/borrar' % m.id" method="post" class="cx-en-linea"
+                                  onsubmit="return confirm('¿Seguro que quieres borrarlo? No se puede deshacer.')">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="volver" t-att-value="actual"/>
+                                <button type="submit" class="cx-boton cx-boton-mini cx-boton-peligro">🗑 Borrar</button>
+                            </form>
+                        </details>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">No hay movimientos<t t-if="q or filtro_cat"> con ese filtro</t>.</p>
+                <p t-if="len(lista) &gt;= limite" class="cx-suave mt-2">Solo se ven los <t t-out="limite"/> más recientes: filtra para ver el resto.</p>
+            </section>
+        </t>
+    </template>
+
+    <!-- ════════ Recibos ════════ -->
+    <template id="web_recibo_formulario" name="Economía: formulario de recibo">
+        <form t-att-action="r and ('/economia/recibo/%s' % r.id) or '/economia/recibo/nuevo'" method="post" class="cx-formulario">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <label>Recibo <input type="text" name="name" required="" maxlength="100" t-att-value="r and r.name" placeholder="Netflix, Gimnasio, Seguro…"/></label>
+            <label>Importe (€) <input type="text" name="importe" required="" inputmode="decimal" t-att-value="r and decimal_campo(r.importe)"/></label>
+            <label>Cada
+                <select name="periodo">
+                    <option t-foreach="periodos" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="(r and r.periodo == o[0]) or None"/>
+                </select></label>
+            <label>Próximo cobro <input type="date" name="proxima_fecha" required="" t-att-value="r and r.proxima_fecha or hoy"/></label>
+            <label>Categoría
+                <select name="categoria_id">
+                    <option value="">Sin categoría</option>
+                    <option t-foreach="categorias" t-as="k" t-att-value="k.id" t-out="k.display_name"
+                            t-att-selected="((r and r.categoria_id == k) or (not r and k.name == 'Suscripciones')) or None"/>
+                </select></label>
+            <label>Se cobra en
+                <select name="cuenta_id">
+                    <option value="">—</option>
+                    <option t-foreach="cuentas" t-as="k" t-att-value="k.id" t-out="'%s · %s' % (k.banco, k.name)"
+                            t-att-selected="(r and r.cuenta_id == k) or None"/>
+                </select></label>
+            <label>Texto del cargo en el banco <input type="text" name="patron" maxlength="80" t-att-value="r and r.patron" placeholder="NETFLIX"/></label>
+            <label>Avisar días antes <input type="number" name="aviso_dias" min="0" max="30" inputmode="numeric" t-att-value="r and r.aviso_dias or 2"/></label>
+            <label>Nota <input type="text" name="nota" maxlength="300" t-att-value="r and r.nota"/></label>
+            <label t-if="r" class="cx-casilla"><input type="checkbox" name="activo" value="1" t-att-checked="r.activo or None"/> Activo</label>
+            <div class="cx-acciones"><button type="submit" class="cx-boton" t-out="r and 'Guardar' or 'Añadir'"/></div>
+        </form>
+    </template>
+
+    <template id="web_recibos" name="Economía: recibos">
+        <t t-call="conectores.web_pagina" titulo="'Recibos y suscripciones'" acento="acento"
+           subtitulo="'Lo que te cobran a ti · %s al mes · %s al año' % (euros(mensual), euros(anual))">
+            <section class="cx-cifras">
+                <div class="cx-cifra"><strong t-out="euros(mensual)"/><span>al mes</span></div>
+                <div class="cx-cifra"><strong t-out="euros(anual)"/><span>al año</span></div>
+                <div class="cx-cifra"><strong t-out="len(lista.filtered('activo'))"/><span>activos</span></div>
+            </section>
+            <section class="cx-bloque">
+                <ul t-if="lista" class="cx-lista">
+                    <li t-foreach="lista" t-as="r" t-att-class="'cx-fila' + (not r.activo and ' cx-hecho' or '')">
+                        <div class="cx-fila-principal">
+                            <span><t t-out="r.categoria_id.icono or ''"/> <t t-out="r.name"/></span>
+                            <small>
+                                <t t-out="nombres_periodo.get(r.periodo)"/> · próximo <t t-out="fecha(r.proxima_fecha)"/>
+                                <t t-if="r.periodo != '1'"> · <t t-out="euros(r.mensual)"/> al mes</t>
+                                <t t-if="r.ultimo_cargo"> · último cargo visto el <t t-out="fecha(r.ultimo_cargo)"/></t>
+                                <t t-if="not r.activo"> · inactivo</t>
+                            </small>
+                        </div>
+                        <span class="cx-importe" t-out="euros(r.importe)"/>
+                        <details class="cx-editar">
+                            <summary>✏️ Editar</summary>
+                            <t t-call="economia.web_recibo_formulario" r="r"/>
+                            <t t-call="conectores.web_borrar" accion="'/economia/recibo/%s/borrar' % r.id"/>
+                        </details>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Apunta tus recibos (Netflix, gimnasio, seguros…) para ver cuánto se va en fijos y que te avise antes de cada cobro.</p>
+            </section>
+            <details class="cx-bloque" t-att-open="(not lista) or None">
+                <summary>➕ Nuevo recibo</summary>
+                <t t-call="economia.web_recibo_formulario" r="False"/>
+                <p class="cx-suave mt-2">Con el «texto del cargo», cuando llegue el cobro del banco se enlaza solo y la fecha avanza al siguiente.</p>
+            </details>
+        </t>
+    </template>
+
+    <!-- ════════ Presupuesto, categorías y reglas ════════ -->
+    <template id="web_presupuesto" name="Economía: presupuesto">
+        <t t-call="conectores.web_pagina" titulo="'Presupuesto'" acento="acento"
+           subtitulo="nombre_mes(mes).capitalize() + (total_presupuesto and (' · %s de %s' % (euros(total_gastado), euros(total_presupuesto))) or '')">
+            <nav class="cx-acciones mb-3" aria-label="Meses">
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-attf-href="/economia/presupuesto?mes=#{anterior}">← Mes anterior</a>
+                <a t-if="not es_mes_actual" class="cx-boton cx-boton-borde cx-boton-mini" href="/economia/presupuesto">Este mes</a>
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-attf-href="/economia/presupuesto?mes=#{siguiente}">Mes siguiente →</a>
+            </nav>
+            <p class="cx-suave mb-3">Pon un presupuesto mensual a las categorías que quieras vigilar: si te pasas, te aviso por Telegram.</p>
+
+            <t t-foreach="[('gasto', '💸 Gastos'), ('ingreso', '💰 Ingresos'), ('traspaso', '🔀 Traspasos')]" t-as="bloque">
+                <section class="cx-bloque">
+                    <h2 t-out="bloque[1]"/>
+                    <ul class="cx-lista">
+                        <li t-foreach="categorias.filtered(lambda c: c.tipo == bloque[0])" t-as="c"
+                            t-att-class="'cx-fila' + (not c.activa and ' cx-hecho' or '')">
+                            <t t-set="importe" t-value="gastado.get(c, 0) if c.tipo == 'gasto' else ingresado.get(c, 0)"/>
+                            <t t-set="pasado" t-value="c.presupuesto and importe &gt; c.presupuesto"/>
+                            <div class="cx-fila-principal">
+                                <span t-out="c.display_name"/>
+                                <small t-if="c.presupuesto"><t t-out="euros(importe)"/> de <t t-out="euros(c.presupuesto)"/><t t-if="pasado"> · ⚠ te has pasado</t></small>
+                                <small t-if="not c.activa">desactivada</small>
+                                <div t-if="c.presupuesto" t-att-class="'eco-barra' + (pasado and ' eco-pasado' or '')">
+                                    <span t-attf-style="width: #{int(min(100, importe * 100 / c.presupuesto))}%"/></div>
+                            </div>
+                            <span t-if="c.tipo != 'traspaso'" class="cx-importe" t-out="euros(importe)"/>
+                            <details class="cx-editar">
+                                <summary>✏️ Editar</summary>
+                                <form t-att-action="'/economia/categoria/%s' % c.id" method="post" class="cx-formulario">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <label>Icono <input type="text" name="icono" maxlength="8" t-att-value="c.icono"/></label>
+                                    <label>Nombre <input type="text" name="name" required="" maxlength="60" t-att-value="c.name"/></label>
+                                    <label t-if="c.tipo == 'gasto'">Presupuesto al mes (€) <input type="text" name="presupuesto" inputmode="decimal"
+                                        t-att-value="c.presupuesto and decimal_campo(c.presupuesto) or ''" placeholder="sin presupuesto"/></label>
+                                    <label class="cx-casilla"><input type="checkbox" name="activa" value="1" t-att-checked="c.activa or None"/> Activa</label>
+                                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                                </form>
+                                <p t-if="c.regla_ids" class="cx-suave mt-2">Reglas: <t t-out="', '.join(c.regla_ids.mapped('texto'))"/></p>
+                                <t t-call="conectores.web_borrar" accion="'/economia/categoria/%s/borrar' % c.id"/>
+                            </details>
+                        </li>
+                    </ul>
+                </section>
+            </t>
+            <details class="cx-bloque">
+                <summary>➕ Nueva categoría</summary>
+                <form action="/economia/categoria/nueva" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Icono <input type="text" name="icono" maxlength="8" placeholder="🐶"/></label>
+                    <label>Nombre <input type="text" name="name" required="" maxlength="60"/></label>
+                    <label>Tipo
+                        <select name="tipo"><option t-foreach="tipos" t-as="o" t-att-value="o[0]" t-out="o[1]"/></select></label>
+                    <label>Presupuesto al mes (€) <input type="text" name="presupuesto" inputmode="decimal" placeholder="opcional"/></label>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Crear</button></div>
+                </form>
+            </details>
+
+            <section id="reglas" class="cx-bloque">
+                <h2>🧠 Reglas</h2>
+                <p class="cx-suave">Si el concepto (o quién paga o cobra) contiene el texto, el movimiento va a esa categoría. También se
+                    crean desde Movimientos al cambiar la categoría de uno.</p>
+                <form action="/economia/regla/nueva" method="post" class="cx-formulario mt-2">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Si contiene <input type="text" name="texto" required="" maxlength="80" placeholder="MERCADONA"/></label>
+                    <label>Categoría
+                        <select name="categoria_id">
+                            <option t-foreach="categorias.filtered('activa')" t-as="k" t-att-value="k.id" t-out="k.display_name"/>
+                        </select></label>
+                    <label>Para
+                        <select name="sentido"><option t-foreach="sentidos" t-as="o" t-att-value="o[0]" t-out="o[1]"/></select></label>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Añadir regla</button></div>
+                </form>
+                <details class="mt-3">
+                    <summary class="cx-suave">Ver las <t t-out="len(reglas)"/> reglas</summary>
+                    <ul class="cx-lista mt-2">
+                        <li t-foreach="reglas" t-as="r" class="cx-fila">
+                            <div class="cx-fila-principal"><span>«<t t-out="r.texto"/>»</span>
+                                <small>→ <t t-out="r.categoria_id.display_name"/><t t-if="r.sentido != 'todos'"> · <t t-out="dict(sentidos).get(r.sentido)"/></t></small></div>
+                            <t t-call="conectores.web_borrar" accion="'/economia/regla/%s/borrar' % r.id" texto="'🗑'"/>
+                        </li>
+                    </ul>
+                </details>
+            </section>
+        </t>
+    </template>
+
+    <!-- ════════ Ajustes en /ajustes-automatizacion (solo administradores) ════════ -->
+    <template id="web_ajustes_economia" inherit_id="conectores.web_ajustes" name="Economía: ajustes">
+        <xpath expr="//div[@id='cx_ajustes_modulos']" position="inside">
+            <section class="cx-bloque">
+                <h2>🏦 Economía: bancos (Enable Banking)</h2>
+                <t t-set="eb_configurado" t-value="request.env['economia.banco'].sudo().configurado()"/>
+                <p class="cx-suave">Lectura de saldos y movimientos de tus bancos (sin poder operar). La aplicación de
+                    Enable Banking y su clave privada llegan como archivos del despliegue (ENABLE_BANKING_APP_ID_FILE y
+                    ENABLE_BANKING_KEY_FILE); nunca se ven ni se guardan aquí.</p>
+                <p>Estado: <span t-att-class="'cx-etiqueta ' + (eb_configurado and 'cx-verde' or 'cx-rojo')"
+                                 t-out="eb_configurado and 'Configurado' or 'Sin configurar'"/></p>
+                <p class="cx-suave">Dirección de vuelta que hay que registrar en la aplicación:
+                    <code class="eco-url" t-out="(base_url or '') + '/economia/banco/vuelta'"/></p>
+                <t t-if="eb_configurado" t-call="conectores.web_accion" accion="'/ajustes-automatizacion/economia/probar'" texto="'Probar conexión'"/>
+            </section>
+        </xpath>
+    </template>
+</odoo>

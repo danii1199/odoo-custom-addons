@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_artista_list" model="ir.ui.view">
+        <field name="name">radar.artista.list</field>
+        <field name="model">radar.artista</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="not activo">
+                <field name="activo" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="ciudad"/>
+                <field name="evento_count" string="Eventos"/>
+                <field name="ultima_busqueda" readonly="1"/>
+                <field name="notas" optional="hide"/>
+                <button name="action_buscar" type="object" icon="fa-search" title="Buscar ahora en todas las fuentes"/>
+                <button name="action_ver_eventos" type="object" icon="fa-calendar" title="Ver eventos"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_fuente_list" model="ir.ui.view">
+        <field name="name">radar.fuente.list</field>
+        <field name="model">radar.fuente</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not activa" decoration-danger="ultimo_error">
+                <field name="sequence" widget="handle"/>
+                <field name="activa" widget="boolean_toggle"/>
+                <field name="name"/>
+                <field name="plataforma"/>
+                <field name="url_busqueda" optional="show"/>
+                <field name="ultima_revision"/>
+                <field name="ultimo_error"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_fuente_form" model="ir.ui.view">
+        <field name="name">radar.fuente.form</field>
+        <field name="model">radar.fuente</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="plataforma"/>
+                            <field name="activa"/>
+                            <field name="url_busqueda" placeholder="https://sala.example/agenda?q={artista}"/>
+                            <field name="patron_enlace" placeholder="/evento/"/>
+                        </group>
+                        <group>
+                            <field name="ultima_revision"/>
+                            <field name="ultimo_error"/>
+                        </group>
+                    </group>
+                    <field name="notas"/>
+                    <p class="text-muted">URL personalizada: cualquier web que publique sus eventos con datos estructurados
+                        (schema.org/Event), p. ej. la agenda de una sala. Si una web bloquea el acceso automatizado, la
+                        fuente lo dice en «Último error» y no se intenta saltar el bloqueo.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_evento_list" model="ir.ui.view">
+        <field name="name">radar.evento.list</field>
+        <field name="model">radar.evento</field>
+        <field name="arch" type="xml">
+            <list decoration-success="estado in ('en_venta', 'reventa')" decoration-danger="estado == 'agotado'"
+                  decoration-info="estado == 'proxima'" decoration-muted="descartado" decoration-bf="vigilar">
+                <field name="fecha"/>
+                <field name="artista_id"/>
+                <field name="name"/>
+                <field name="recinto"/>
+                <field name="fuente_id"/>
+                <field name="estado" widget="badge"/>
+                <field name="venta_inicio" optional="show"/>
+                <field name="precio_desde" optional="hide"/>
+                <field name="vigilar" widget="boolean_toggle"/>
+                <field name="descartado" column_invisible="1"/>
+                <field name="ultimo_error" optional="hide"/>
+                <button name="action_comprobar" type="object" icon="fa-refresh" title="Comprobar ahora"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_evento_form" model="ir.ui.view">
+        <field name="name">radar.evento.form</field>
+        <field name="model">radar.evento</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_vigilar" type="object" string="👀 Vigilar" class="btn-primary" invisible="vigilar"/>
+                    <button name="action_dejar" type="object" string="Dejar de vigilar" invisible="not vigilar"/>
+                    <button name="action_comprobar" type="object" string="Comprobar ahora"/>
+                    <field name="estado" widget="statusbar" options="{'clickable': '1'}"
+                           statusbar_visible="proxima,en_venta,agotado,vigilando_reventa"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="artista_id"/>
+                            <field name="fecha"/>
+                            <field name="recinto"/>
+                            <field name="ciudad"/>
+                            <field name="url" widget="url"/>
+                        </group>
+                        <group>
+                            <field name="fuente_id"/>
+                            <field name="id_externo"/>
+                            <field name="venta_inicio"/>
+                            <field name="precio_desde"/>
+                            <field name="vigilar"/>
+                            <field name="descartado"/>
+                            <field name="ultima_revision"/>
+                            <field name="ultimo_error" invisible="not ultimo_error" class="text-danger"/>
+                        </group>
+                    </group>
+                    <field name="historial" placeholder="Cambios de estado…"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_evento_search" model="ir.ui.view">
+        <field name="name">radar.evento.search</field>
+        <field name="model">radar.evento</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="artista_id"/>
+                <filter name="activos" string="Sin ignorar" domain="[('descartado', '=', False)]"/>
+                <filter name="vigilados" string="Vigilados" domain="[('vigilar', '=', True)]"/>
+                <filter name="futuros" string="Próximos" domain="['|', ('fecha', '=', False), ('fecha', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="g_artista" string="Artista" context="{'group_by': 'artista_id'}"/>
+                    <filter name="g_estado" string="Estado" context="{'group_by': 'estado'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_evento_calendar" model="ir.ui.view">
+        <field name="name">radar.evento.calendar</field>
+        <field name="model">radar.evento</field>
+        <field name="arch" type="xml">
+            <calendar date_start="fecha" mode="month" color="artista_id" quick_create="0">
+                <field name="recinto"/>
+                <field name="estado"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="action_eventos" model="ir.actions.act_window">
+        <field name="name">Eventos</field>
+        <field name="res_model">radar.evento</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="context">{'search_default_activos': 1, 'search_default_futuros': 1}</field>
+    </record>
+    <record id="action_artistas" model="ir.actions.act_window">
+        <field name="name">Artistas seguidos</field>
+        <field name="res_model">radar.artista</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Añade tus artistas favoritos</p>
+            <p>Cada 6 horas busco sus fechas en Madrid y te las mando por Telegram para que marques cuáles vigilar.</p></field>
+    </record>
+    <record id="action_fuentes" model="ir.actions.act_window">
+        <field name="name">Fuentes</field>
+        <field name="res_model">radar.fuente</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

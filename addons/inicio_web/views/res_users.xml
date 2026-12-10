@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ficha del usuario (Ajustes → Usuarios): pestaña para que el administrador ajuste el menú del sitio de cada
+     usuario, lo mismo que él puede cambiar desde «Personalizar menú» (res.users.ini_menu_oculto). -->
+<odoo>
+    <record id="view_users_form_menu_sitio" model="ir.ui.view">
+        <field name="name">res.users.form.inicio_web</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='preferences']" position="after">
+                <page name="ini_menu_sitio" string="Menú del sitio" groups="base.group_system">
+                    <p class="text-muted">Marca las entradas que este usuario no verá en el menú del sitio ni en la
+                        portada. Solo esconde: los permisos siguen igual. Él también puede cambiarlo desde
+                        «Personalizar menú».</p>
+                    <field name="ini_menu_oculto_ids" widget="many2many_checkboxes" nolabel="1"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

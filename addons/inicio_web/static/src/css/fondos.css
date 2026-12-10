@@ -1,0 +1,62 @@
+/* Fondos ilustrados del sitio: cada app con su escena. Los dibujos están en static/src/fondos/ y los genera
+   scripts/fondos.py. Cada página se reconoce por la clase raíz de su app (:has), así que los módulos no dependen de
+   este. Dead by Daylight y Overwatch (.dbd-page y .ow-page) tienen los suyos y aquí no se tocan.
+   Variables por escena: --fz-base (color plano de debajo), --fz-imagen y --fz-barra (cabecera y pie del sitio).
+   La hora (html[data-momento]: amanecer, dia, atardecer o noche) la pone portada.js. */
+
+body:has(#wrapwrap):not(:has(.dbd-page, .ow-page)) {
+    --fz-base: #15386f;
+    --fz-barra: #0d2350;
+    --fz-imagen: url("/inicio_web/static/src/fondos/inicio-noche.svg");
+    --fz-posicion: 85% bottom;
+    --fz-talla: cover;
+    background: var(--fz-base) !important;
+}
+
+/* El dibujo va en una capa fija propia: background-attachment: fixed da tirones en los móviles */
+body:has(#wrapwrap):not(:has(.dbd-page, .ow-page))::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--fz-imagen) var(--fz-posicion) / var(--fz-talla);
+}
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap,
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > main { background: transparent !important; }
+
+/* Cabecera y pie, del color de la escena */
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > header,
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > header .navbar,
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > footer,
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > footer > * { background-color: var(--fz-barra) !important; }
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > header .nav-link { color: rgba(255, 255, 255, .82); }
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > header .nav-link:hover,
+body:not(:has(.dbd-page, .ow-page)) > #wrapwrap > header .nav-link.active { color: #fff; }
+
+/* ---------- El valle (portada, Personal y cualquier página sin escena propia), según la hora ---------- */
+html[data-momento=amanecer] body:has(#wrapwrap):not(:has(.dbd-page, .ow-page)) {
+    --fz-base: #653a69; --fz-barra: #2d2858; --fz-imagen: url("/inicio_web/static/src/fondos/inicio-amanecer.svg"); }
+html[data-momento=dia] body:has(#wrapwrap):not(:has(.dbd-page, .ow-page)) {
+    --fz-base: #17534d; --fz-barra: #0d3f73; --fz-imagen: url("/inicio_web/static/src/fondos/inicio-dia.svg"); }
+html[data-momento=atardecer] body:has(#wrapwrap):not(:has(.dbd-page, .ow-page)) {
+    --fz-base: #3b224e; --fz-barra: #1f2656; --fz-imagen: url("/inicio_web/static/src/fondos/inicio-atardecer.svg"); }
+/* Juegos: el mismo valle, en píxeles */
+html body:has(#wrapwrap .ini-app[data-seccion=juegos]):not(:has(.dbd-page, .ow-page)) {
+    --fz-imagen: url("/inicio_web/static/src/fondos/juegos-noche.svg"); }
+html[data-momento=amanecer] body:has(#wrapwrap .ini-app[data-seccion=juegos]):not(:has(.dbd-page, .ow-page)) {
+    --fz-imagen: url("/inicio_web/static/src/fondos/juegos-amanecer.svg"); }
+html[data-momento=dia] body:has(#wrapwrap .ini-app[data-seccion=juegos]):not(:has(.dbd-page, .ow-page)) {
+    --fz-imagen: url("/inicio_web/static/src/fondos/juegos-dia.svg"); }
+html[data-momento=atardecer] body:has(#wrapwrap .ini-app[data-seccion=juegos]):not(:has(.dbd-page, .ow-page)) {
+    --fz-imagen: url("/inicio_web/static/src/fondos/juegos-atardecer.svg"); }
+
+/* ---------- Una escena por app (html[lang] solo sube la prioridad sobre las de la hora) ---------- */
+/* Economía, Radar, Coche, Rutifuerta y Apachas traen los suyos, uno por apartado, en el CSS de su módulo */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=ajustes]) {
+    --fz-base: #353b86; --fz-barra: #252a66; --fz-posicion: center; --fz-imagen: url("/inicio_web/static/src/fondos/ajustes.svg"); }
+html[lang] body:has(#wrapwrap .ig-app) {
+    --fz-base: #5b1c4c; --fz-barra: #3f1235; --fz-posicion: center; --fz-imagen: url("/inicio_web/static/src/fondos/solicitudes.svg"); }
+
+/* ---------- Páginas sueltas del sitio (entrar, invitación, menú propio): su formulario en una ficha ---------- */
+.oe_login_form, .oe_signup_form, .oe_reset_password_form, .ini-ficha {
+    padding: 1.5rem !important; border-radius: 18px; background: rgba(14, 26, 58, .86);
+}
+.ini-ficha .list-group-item { background: rgba(255, 255, 255, .08); color: #fff; border-color: rgba(255, 255, 255, .18); }
+@media print { body::before, body::after { display: none !important; } }

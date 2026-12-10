@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- /radar/conciertos, /radar/conciertos/artistas y /radar/conciertos/fuentes (controllers/web.py): todo se gestiona desde aquí (sin
+     backend). Marco y CSS comunes: conectores.web_pagina (.cx-*). -->
+<odoo>
+    <template id="web_conciertos_evento" name="Conciertos: fila de evento">
+        <li t-att-class="'cx-fila' + (e.vigilar and ' cx-nuevo' or '') + (e.descartado and ' cx-hecho' or '')">
+            <div class="cx-fila-principal">
+                <a t-if="e.url" t-att-href="e.url" target="_blank" rel="noopener noreferrer" t-out="e.name"/>
+                <span t-else="" t-out="e.name"/>
+                <small>
+                    🎤 <t t-out="e.artista_id.name"/> · 📅 <t t-out="e.fecha and fecha(e.fecha, True) or 'fecha por confirmar'"/>
+                    <t t-if="e.recinto"> · 📍 <t t-out="e.recinto"/></t> · <t t-out="e.fuente_id.name"/>
+                    <t t-if="e.precio_desde"> · desde <t t-out="euros(e.precio_desde)"/></t>
+                    <t t-if="e.venta_inicio and e.estado == 'proxima'"> · venta: <t t-out="fecha(e.venta_inicio, True)"/></t>
+                </small>
+                <small t-if="e.vigilar and e.ultimo_error" class="cx-rojo" t-out="e.ultimo_error"/>
+            </div>
+            <span t-if="e.vigilable()" t-att-class="'cx-etiqueta ' + {'en_venta': 'cx-verde', 'reventa': 'cx-verde', 'agotado': 'cx-rojo', 'proxima': 'cx-ambar', 'vigilando_reventa': 'cx-ambar'}.get(e.estado, '')"
+                  t-out="iconos[e.estado] + ' ' + estados[e.estado]"/>
+            <div class="cx-acciones">
+                <t t-if="not e.descartado">
+                    <form t-if="e.vigilable() or e.vigilar" t-attf-action="/radar/conciertos/evento/#{e.id}/vigilar" method="post" class="cx-en-linea">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="vigilar" t-att-value="'0' if e.vigilar else '1'"/>
+                        <input type="hidden" name="volver" t-att-value="aqui"/>
+                        <button type="submit" t-att-class="'cx-boton cx-boton-mini' + (e.vigilar and ' cx-boton-borde' or '')"
+                                t-out="'Dejar de vigilar' if e.vigilar else '👀 Vigilar'"/>
+                    </form>
+                    <t t-call="conectores.web_accion" accion="'/radar/conciertos/evento/%s/ignorar' % e.id" texto="'🙈 Ignorar'"
+                       clase="'cx-boton-borde'" nombre="'ignorar'" valor="'1'" volver_a="aqui"/>
+                </t>
+                <t t-else="" t-call="conectores.web_accion" accion="'/radar/conciertos/evento/%s/ignorar' % e.id" texto="'↩ Recuperar'"
+                   clase="'cx-boton-borde'" nombre="'ignorar'" valor="'0'" volver_a="aqui"/>
+            </div>
+            <details t-if="e.vigilar and e.historial" class="cx-editar">
+                <summary>Historial</summary>
+                <pre class="cx-suave" style="white-space: pre-wrap; margin: 0;" t-out="e.historial"/>
+            </details>
+        </li>
+    </template>
+
+    <template id="web_conciertos" name="Conciertos: página web">
+        <t t-call="conectores.web_pagina" titulo="'Conciertos'" acento="'#e0457b'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s artistas seguidos · %s eventos vigilados' % (artistas, len(vigilados))">
+            <section class="cx-bloque">
+                <h2>👀 Vigilados</h2>
+                <p class="cx-suave">Te aviso al abrir la venta, si se agotan y si vuelven a salir entradas (liberadas o reventa oficial).</p>
+                <ul t-if="vigilados" class="cx-lista">
+                    <t t-foreach="vigilados" t-as="e"><t t-call="radar.web_conciertos_evento" e="e"/></t>
+                </ul>
+                <p t-else="" class="cx-vacio">No vigilas ningún evento. Se puede en los que salen de una ticketera; los de una agenda solo dan la fecha.</p>
+            </section>
+            <section class="cx-bloque" id="eventos">
+                <h2>Próximos eventos</h2>
+                <ul t-if="otros" class="cx-lista">
+                    <t t-foreach="otros" t-as="e"><t t-call="radar.web_conciertos_evento" e="e"/></t>
+                </ul>
+                <p t-else="" class="cx-vacio">No hay más fechas detectadas. <a href="/radar/conciertos/artistas">Sigue artistas</a> para que aparezcan.</p>
+                <t t-call="conectores.web_paginador" pag="pag"/>
+            </section>
+            <details t-if="ignorados" class="cx-bloque" id="ignorados" t-att-open="pag_ign['elegida'] or None">
+                <summary>Ignorados (<t t-out="pag_ign['total']"/>)</summary>
+                <ul class="cx-lista">
+                    <t t-foreach="ignorados" t-as="e"><t t-call="radar.web_conciertos_evento" e="e"/></t>
+                </ul>
+                <t t-call="conectores.web_paginador" pag="pag_ign"/>
+            </details>
+        </t>
+    </template>
+
+    <template id="web_conciertos_artistas" name="Conciertos: artistas">
+        <t t-call="conectores.web_pagina" titulo="'Artistas'" acento="'#e0457b'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s seguidos' % len(lista.filtered('activo'))">
+            <section class="cx-bloque">
+                <h2>➕ Seguir a un artista</h2>
+                <form action="/radar/conciertos/artista/nuevo" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Artista <input type="text" name="name" required="" maxlength="100"/></label>
+                    <label>Ciudad <input type="text" name="ciudad" maxlength="60" value="Madrid"/></label>
+                    <button type="submit" class="cx-boton">Seguir</button>
+                </form>
+            </section>
+            <section class="cx-bloque">
+                <ul t-if="lista" class="cx-lista">
+                    <li t-foreach="lista" t-as="a" t-att-class="'cx-fila' + ('' if a.activo else ' cx-hecho')">
+                        <div class="cx-fila-principal">
+                            <span t-out="a.name"/>
+                            <small>📍 <t t-out="a.ciudad"/> · <t t-out="a.evento_count"/> eventos · <t t-out="a.ultima_busqueda and 'buscado el ' + fecha(a.ultima_busqueda, True) or 'sin buscar todavía'"/><t t-if="a.notas"> · <t t-out="a.notas"/></t></small>
+                        </div>
+                        <div class="cx-acciones">
+                            <t t-if="a.activo" t-call="conectores.web_accion" accion="'/radar/conciertos/artista/%s/buscar' % a.id" texto="'🔎 Buscar ya'"/>
+                            <t t-call="conectores.web_accion" accion="'/radar/conciertos/artista/%s/activar' % a.id" nombre="'activo'"
+                               valor="'0' if a.activo else '1'" texto="'⏸ Pausar' if a.activo else '▶ Seguir'" clase="'cx-boton-borde'"/>
+                        </div>
+                        <details class="cx-editar">
+                            <summary>✏️ Editar</summary>
+                            <form t-attf-action="/radar/conciertos/artista/#{a.id}" method="post" class="cx-formulario">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label>Artista <input type="text" name="name" required="" maxlength="100" t-att-value="a.name"/></label>
+                                <label>Ciudad <input type="text" name="ciudad" maxlength="60" t-att-value="a.ciudad"/></label>
+                                <label class="cx-ancho">Notas <input type="text" name="notas" maxlength="200" t-att-value="a.notas or None"/></label>
+                                <label class="cx-casilla"><input type="checkbox" name="activo" value="1" t-att-checked="a.activo or None"/> Siguiendo</label>
+                                <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                            </form>
+                            <t t-call="conectores.web_borrar" accion="'/radar/conciertos/artista/%s/borrar' % a.id" texto="'🗑 Dejar de seguir y borrar'"/>
+                        </details>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Todavía no sigues a nadie.</p>
+            </section>
+        </t>
+    </template>
+
+    <template id="web_conciertos_fuentes" name="Conciertos: fuentes">
+        <t t-call="conectores.web_pagina" titulo="'Fuentes'" acento="'#e0457b'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s activas de %s' % (len(lista.filtered(lambda f: f.activa and not f.bloqueada())), len(lista))">
+            <section class="cx-bloque">
+                <p class="cx-suave">Las ticketeras dicen si quedan entradas; las agendas, solo las fechas. Las que salen como «No disponible» no dejan que las lea un programa, y no se intenta saltar su bloqueo.</p>
+                <ul class="cx-lista">
+                    <li t-foreach="lista" t-as="f" t-att-class="'cx-fila' + ('' if f.activa else ' cx-hecho')">
+                        <div class="cx-fila-principal">
+                            <span t-out="f.name"/>
+                            <small><t t-out="plataformas.get(f.plataforma)"/> · <t t-out="f.ultima_revision and 'revisada el ' + fecha(f.ultima_revision, True) or 'sin revisar todavía'"/></small>
+                            <small t-if="f.notas" t-out="f.notas"/>
+                            <small t-if="f.falta_clave()" class="cx-ambar">Le falta su clave, que es gratuita: se pide en developer.ticketmaster.com y se guarda en el servidor como TICKETMASTER_API_KEY.</small>
+                            <small t-elif="f.ultimo_error and not f.bloqueada()" class="cx-rojo" t-out="'Último error: ' + f.ultimo_error"/>
+                        </div>
+                        <span t-if="f.bloqueada()" class="cx-etiqueta">No disponible</span>
+                        <span t-elif="f.activa and f.falta_clave()" class="cx-etiqueta cx-ambar">Falta la clave</span>
+                        <span t-else="" t-att-class="'cx-etiqueta ' + (f.activa and 'cx-verde' or '')" t-out="f.activa and 'Activa' or 'Desactivada'"/>
+                        <t t-if="not f.bloqueada()" t-call="conectores.web_accion" accion="'/radar/conciertos/fuente/%s/activar' % f.id" nombre="'activa'"
+                           valor="'0' if f.activa else '1'" texto="'Desactivar' if f.activa else 'Activar'" clase="'cx-boton-borde'"/>
+                    </li>
+                </ul>
+            </section>
+        </t>
+    </template>
+</odoo>

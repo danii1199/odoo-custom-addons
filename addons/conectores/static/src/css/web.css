@@ -1,0 +1,118 @@
+/* Páginas web de los módulos de automatización (conectores.web_pagina). Todo bajo .cx-app; el color de cada
+   módulo llega en --cx-acento. Pensado primero para el móvil. */
+.cx-app { --cx-acento: #8f7bff; --cx-borde: rgba(255, 255, 255, .2); --cx-fondo: rgba(255, 255, 255, .09);
+    --cx-panel: #262b63; --cx-sobre: #0b1220; --cx-radio: 14px;
+    max-width: 960px; margin: 0 auto; color: #fff; }
+/* Las fichas son opacas, del color de la escena de cada apartado: cada módulo pone en su CSS su dibujo (variables --fz-*, que
+   pinta inicio_web, fondos.css) y su --cx-panel, según data-app. Nada de texto directamente sobre el dibujo: título, notas y
+   avisos van en ficha. */
+.cx-app > .cx-cabecera { background: var(--cx-panel); padding: .8rem 1.1rem; border-radius: var(--cx-radio); }
+.cx-app > .cx-suave { background: var(--cx-panel); padding: .6rem .9rem; border-radius: var(--cx-radio); opacity: 1; margin-bottom: 1rem; }
+.cx-app > .cx-secciones { background: var(--cx-panel); border-radius: var(--cx-radio) var(--cx-radio) 0 0; }
+.cx-app > .cx-vacio { opacity: 1; }
+/* En el móvil se ve la franja izquierda, donde están los dibujos */
+@media (max-width: 575px) { html[lang] body:has(#wrapwrap .cx-app[data-app]) { --fz-posicion: left center !important; } }
+.cx-app h1 { font-weight: 800; margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+.cx-app h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 .7rem; }
+.cx-suave { opacity: .82; font-size: .9rem; margin: .2rem 0 0; }
+.cx-cabecera { display: flex; flex-wrap: wrap; gap: .8rem 1rem; align-items: flex-start; justify-content: space-between;
+    margin-bottom: 1rem; border-bottom: 3px solid var(--cx-acento); }
+.cx-aviso { padding: .6rem .9rem; border-radius: 10px; margin: 0 0 1rem;
+    background: color-mix(in srgb, var(--cx-acento) 25%, var(--cx-panel)); border: 1px solid var(--cx-acento); }
+.cx-cifras { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-bottom: 1rem; }
+.cx-cifra { border: 1px solid var(--cx-borde); border-radius: var(--cx-radio); padding: .8rem 1rem; background: var(--cx-panel); }
+.cx-cifra strong { display: block; font-size: 1.5rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cx-cifra span { font-size: .8rem; opacity: .82; }
+.cx-bloque { border: 1px solid var(--cx-borde); border-radius: var(--cx-radio); background: var(--cx-panel); padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.cx-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; }
+.cx-fila { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; padding: .6rem .8rem;
+    border-radius: 10px; background: var(--cx-fondo); }
+.cx-fila-principal { flex: 1 1 14rem; min-width: 0; }
+.cx-fila-principal > :first-child { font-weight: 600; overflow-wrap: anywhere; }
+.cx-fila-principal small { display: block; opacity: .82; }
+.cx-fila form { margin: 0; }
+.cx-fila img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex: none; }
+.cx-importe { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cx-etiqueta { display: inline-block; font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; white-space: nowrap;
+    border: 1px solid var(--cx-borde); }
+.cx-verde { color: #5be39a; border-color: #5be39a; }
+.cx-ambar { color: #ffc861; border-color: #ffc861; }
+.cx-rojo { color: #ff9d94; border-color: #ff9d94; }
+.cx-nuevo { outline: 1px solid var(--cx-acento); }
+.cx-hecho { opacity: .6; }
+.cx-boton { display: inline-block; border-radius: 10px; padding: .4rem .9rem; font-weight: 600; text-decoration: none;
+    border: 1px solid var(--cx-acento); background: var(--cx-acento); color: var(--cx-sobre); cursor: pointer; line-height: 1.3; }
+.cx-boton:hover { filter: brightness(1.1); color: var(--cx-sobre); }
+.cx-boton-borde { background: var(--cx-panel); color: #fff; }
+.cx-boton-borde:hover { color: #fff; background: color-mix(in srgb, var(--cx-acento) 30%, var(--cx-panel)); }
+.cx-boton-mini { padding: .2rem .7rem; font-size: .85rem; }
+.cx-formulario { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; }
+.cx-formulario label { display: grid; gap: .2rem; font-size: .85rem; margin: 0; }
+.cx-formulario input[type=number], .cx-formulario input[type=date], .cx-formulario input[type=text],
+.cx-formulario input[type=url], .cx-formulario input[type=tel], .cx-formulario input[type=file],
+.cx-formulario select, .cx-formulario textarea {
+    width: 100%; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .38); border-radius: 8px;
+    padding: .45rem .6rem; font-size: 1rem; }
+.cx-formulario .cx-casilla { display: flex; gap: .4rem; align-items: center; font-size: .95rem; }
+/* La lista desplegada la pinta el navegador según color-scheme (oscuro o claro, lo pone inicio_web): fondo y texto a juego */
+.cx-formulario select option { background-color: Canvas; color: CanvasText; }
+.cx-formulario textarea { min-height: 5.5rem; font-size: .95rem; }
+.cx-formulario .cx-ancho { grid-column: 1 / -1; }
+.cx-formulario .cx-acciones { grid-column: 1 / -1; }
+.cx-vacio { opacity: .82; margin: 0; }
+/* Pestañas de cada app (desplazables en el móvil) */
+.cx-pestanas { display: flex; gap: .4rem; overflow: auto hidden; margin: -.2rem 0 1rem; padding-bottom: .2rem;
+    scrollbar-width: thin; }
+.cx-pestanas a { flex: none; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--cx-borde);
+    text-decoration: none; color: #fff; background: var(--cx-panel); font-size: .9rem; white-space: nowrap; }
+.cx-pestanas a.cx-activa { background: var(--cx-acento); border-color: var(--cx-acento); color: var(--cx-sobre); font-weight: 600; }
+/* Partes de una app (radar: Precios · Segunda mano · Conciertos), encima del título */
+/* hidden en vertical: la raya de la activa sobresale 1px y sin él sale una barra para subir y bajar */
+.cx-secciones { display: flex; gap: 0; overflow: auto hidden; margin: 0 0 1.2rem; border-bottom: 1px solid var(--cx-borde);
+    scrollbar-width: thin; }
+.cx-secciones a { flex: none; padding: .55rem 1rem; text-decoration: none; color: inherit; opacity: .82;
+    border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; font-weight: 600; }
+.cx-secciones a:hover { opacity: 1; }
+.cx-secciones a.cx-activa { opacity: 1; border-bottom-color: var(--cx-acento); }
+.cx-acciones { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+/* Paginador (conectores.web_paginador) */
+.cx-paginador { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem; margin-top: 1rem; }
+.cx-paginador > a, .cx-paginador > span { min-width: 2.5rem; padding: .45rem .5rem; text-align: center; line-height: 1.3;
+    border-radius: 10px; font-variant-numeric: tabular-nums; }
+.cx-paginador > a { border: 1px solid var(--cx-borde); background: var(--cx-fondo); color: #fff; text-decoration: none; }
+.cx-paginador > a:hover { border-color: var(--cx-acento); }
+.cx-paginador > a.cx-activa { background: var(--cx-acento); border-color: var(--cx-acento); color: var(--cx-sobre); font-weight: 700; }
+.cx-paginador > .cx-hueco { min-width: 1rem; padding-inline: 0; }
+.cx-paginador > .cx-apagado { opacity: .35; }
+.cx-paginador > small { flex: 1 1 100%; text-align: center; opacity: .82; }
+.cx-app [id] { scroll-margin-top: 5rem; }
+.cx-en-linea { display: inline-block; margin: 0; }
+.cx-boton-peligro { background: transparent; color: #ff9d94; border-color: #ff9d94; }
+.cx-boton-peligro:hover { background: rgba(255, 157, 148, .18); color: #ff9d94; }
+/* Edición plegable dentro de una fila o bloque */
+.cx-editar { flex: 1 1 100%; }
+.cx-editar > summary { cursor: pointer; font-size: .85rem; opacity: .8; list-style: none; display: inline-block;
+    padding: .15rem .6rem; border-radius: 8px; border: 1px dashed var(--cx-borde); }
+.cx-editar > summary::-webkit-details-marker { display: none; }
+.cx-editar[open] > summary { margin-bottom: .6rem; }
+.cx-editar .cx-formulario { padding: .6rem 0 .2rem; }
+details.cx-bloque > summary { cursor: pointer; font-weight: 700; }
+details.cx-bloque[open] > summary { margin-bottom: .7rem; }
+/* Gráfico SVG (controllers/web.py: grafico) */
+.cx-grafico { margin: 0 0 .5rem; }
+.cx-grafico svg { width: 100%; height: auto; display: block; }
+.cx-grafico polyline { fill: none; stroke: var(--cx-acento); stroke-width: 2.5; stroke-linejoin: round; }
+.cx-grafico circle { fill: var(--cx-acento); }
+.cx-grafico .cx-eje { stroke: var(--cx-borde); }
+.cx-grafico text { fill: currentColor; opacity: .82; font-size: 12px; }
+.cx-app a { overflow-wrap: anywhere; }
+.cx-app code { color: inherit; background: rgba(255, 255, 255, .12); padding: .05rem .3rem; border-radius: 4px; }
+/* Ajustes: los tornillos del panel */
+.cx-app[data-app^=ajustes] .cx-bloque { padding: 1.3rem 1.6rem;
+    background: radial-gradient(circle at 12px 12px, #8f96e8 3px, transparent 3.6px), radial-gradient(circle at calc(100% - 12px) 12px, #8f96e8 3px, transparent 3.6px),
+        radial-gradient(circle at 12px calc(100% - 12px), #8f96e8 3px, transparent 3.6px), radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #8f96e8 3px, transparent 3.6px), var(--cx-panel); }
+@media (max-width: 575px) {
+    .cx-app h2 { font-size: 1rem; }
+    .cx-fila { padding: .55rem .65rem; }
+    .cx-paginador > a.cx-vecina { display: none; }  /* que quepa en una línea: quedan ‹ 1 … 5 … 12 › */
+}

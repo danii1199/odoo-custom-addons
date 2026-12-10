@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- /economia/cuotas, /economia/cuotas/suscripciones, /economia/cuotas/plantillas y /economia/cuotas/envios (controllers/web.py): todo se gestiona desde
+     aquí (sin backend). Ajuste del máximo de envíos al día en /ajustes-automatizacion (hereda conectores.web_ajustes).
+     Marco y CSS comunes: conectores.web_pagina (.cx-*). -->
+<odoo>
+    <template id="web_cuota" name="Cuotas: fila de cuota">
+        <li t-att-class="'cx-fila' + (c.estado == 'pagado' and ' cx-hecho' or '')">
+            <div class="cx-fila-principal">
+                <span t-out="c.participante_id.name"/>
+                <small t-if="c.estado == 'pagado'">Pagado<t t-if="c.fecha_pago"> el <t t-out="fecha(c.fecha_pago, True)"/></t></small>
+                <small t-else="">
+                    <t t-if="atrasada"><t t-out="c.suscripcion_id.name"/> · <t t-out="nombre_mes(c.mes)"/> · </t>
+                    <t t-out="c.recordatorios"/> recordatorios<t t-if="c.detenida"> · 🛑 parados</t>
+                </small>
+            </div>
+            <span class="cx-importe" t-out="euros(c.importe)"/>
+            <div class="cx-acciones">
+                <t t-if="c.estado == 'pagado'">
+                    <span class="cx-etiqueta cx-verde">✅ Pagado</span>
+                    <t t-call="conectores.web_accion" accion="'/economia/cuotas/%s/pendiente' % c.id" texto="'↩ Deshacer'"
+                       clase="'cx-boton-borde'" nombre="'volver'" valor="actual"/>
+                </t>
+                <t t-else="">
+                    <t t-call="conectores.web_accion" accion="'/economia/cuotas/%s/pagado' % c.id" texto="'Marcar como pagado'"
+                       nombre="'volver'" valor="actual"/>
+                    <t t-if="c.detenida" t-call="conectores.web_accion" accion="'/economia/cuotas/%s/reanudar' % c.id"
+                       texto="'▶ Reanudar avisos'" clase="'cx-boton-borde'" nombre="'volver'" valor="actual"/>
+                </t>
+            </div>
+        </li>
+    </template>
+
+    <template id="web_cuotas" name="Cuotas: página web">
+        <t t-call="conectores.web_pagina" titulo="'Cuotas'" acento="'#2bb673'" pestanas="pestanas" actual="actual"
+           subtitulo="mes.capitalize() + (' · %s pendientes (%s)' % (len(pendientes), euros(sum(pendientes.mapped('importe')))) if pendientes else (grupos and ' · todo pagado' or ''))">
+            <nav class="cx-acciones mb-3" aria-label="Meses">
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-attf-href="/economia/cuotas?mes=#{anterior}">← Mes anterior</a>
+                <a t-if="not es_mes_actual" class="cx-boton cx-boton-borde cx-boton-mini" href="/economia/cuotas">Este mes</a>
+                <a class="cx-boton cx-boton-borde cx-boton-mini" t-attf-href="/economia/cuotas?mes=#{siguiente}">Mes siguiente →</a>
+            </nav>
+            <section t-foreach="grupos" t-as="g" class="cx-bloque">
+                <h2><t t-out="g[0].name"/> <small class="cx-suave" t-out="'%s/%s pagado' % (len(g[1].filtered(lambda c: c.estado == 'pagado')), len(g[1]))"/></h2>
+                <ul class="cx-lista">
+                    <t t-foreach="g[1]" t-as="c"><t t-call="economia.web_cuota" c="c" atrasada="False"/></t>
+                </ul>
+            </section>
+            <p t-if="not grupos" class="cx-vacio cx-bloque">No hay cuotas de este mes<t t-if="es_mes_actual">: se generan solas el día de cobro de cada suscripción</t>.</p>
+            <section t-if="es_mes_actual and sin_generar" class="cx-bloque">
+                <h2>Sin cuotas este mes</h2>
+                <p class="cx-suave">Generarlas ahora crea la cuota de cada participante y manda ya su primer WhatsApp.</p>
+                <ul class="cx-lista">
+                    <li t-foreach="sin_generar" t-as="s" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="s.name"/><small>Día de cobro: <t t-out="s.dia_cobro"/> · <t t-out="len(s.participante_ids.filtered('activo'))"/> participantes</small></div>
+                        <t t-call="conectores.web_accion" accion="'/economia/cuotas/suscripcion/%s/generar' % s.id" texto="'Generar cuotas del mes'"
+                           nombre="'volver'" valor="actual"/>
+                    </li>
+                </ul>
+            </section>
+            <section t-if="atrasadas" class="cx-bloque">
+                <h2>De meses anteriores</h2>
+                <ul class="cx-lista">
+                    <t t-foreach="atrasadas" t-as="c"><t t-call="economia.web_cuota" c="c" atrasada="True"/></t>
+                </ul>
+            </section>
+        </t>
+    </template>
+
+    <template id="web_suscripciones" name="Cuotas: suscripciones">
+        <t t-call="conectores.web_pagina" titulo="'Suscripciones'" acento="'#2bb673'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s activas' % len(lista.filtered('activa'))">
+            <details class="cx-bloque" t-att-open="(not lista) or None">
+                <summary>➕ Nueva suscripción</summary>
+                <form action="/economia/cuotas/suscripcion/nueva" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Servicio <input type="text" name="name" required="" maxlength="100" placeholder="Spotify Familiar"/></label>
+                    <label>Precio mensual total (€) <input type="text" name="importe_total" inputmode="decimal"/></label>
+                    <label>Día de cobro (1–28) <input type="number" name="dia_cobro" min="1" max="28" value="5" inputmode="numeric"/></label>
+                    <label>Datos para el Bizum <input type="text" name="datos_bizum" required="" maxlength="200" placeholder="al 600 000 000 (Dani)"/></label>
+                    <button type="submit" class="cx-boton">Crear</button>
+                </form>
+            </details>
+            <section t-foreach="lista" t-as="s" t-att-class="'cx-bloque' + ('' if s.activa else ' cx-hecho')">
+                <h2><t t-out="s.name"/> <small class="cx-suave" t-out="'· día %s%s%s' % (s.dia_cobro, s.importe_total and ' · %s/mes' % euros(s.importe_total) or '', '' if s.activa else ' · desactivada')"/></h2>
+                <p class="cx-suave">Bizum <t t-out="s.datos_bizum"/><t t-if="s.pendiente_total"> · pendiente: <t t-out="euros(s.pendiente_total)"/></t></p>
+                <ul class="cx-lista">
+                    <li t-foreach="s.participante_ids" t-as="p" t-att-class="'cx-fila' + ('' if p.activo else ' cx-hecho')">
+                        <div class="cx-fila-principal"><span t-out="p.name"/><small>📱 +<t t-out="p.telefono"/><t t-if="not p.activo"> · no participa</t></small></div>
+                        <span class="cx-importe" t-out="euros(p.importe)"/>
+                        <details class="cx-editar">
+                            <summary>✏️ Editar</summary>
+                            <form t-attf-action="/economia/cuotas/participante/#{p.id}" method="post" class="cx-formulario">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <label>Nombre <input type="text" name="name" required="" maxlength="100" t-att-value="p.name"/></label>
+                                <label>Teléfono (con 34) <input type="tel" name="telefono" required="" maxlength="30" t-att-value="p.telefono"/></label>
+                                <label>Cuota (€) <input type="text" name="importe" required="" inputmode="decimal" t-att-value="decimal_campo(p.importe)"/></label>
+                                <label class="cx-casilla"><input type="checkbox" name="activo" value="1" t-att-checked="p.activo or None"/> Participa</label>
+                                <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                            </form>
+                            <t t-call="conectores.web_borrar" accion="'/economia/cuotas/participante/%s/borrar' % p.id"/>
+                        </details>
+                    </li>
+                    <li t-if="not s.participante_ids" class="cx-vacio">Sin participantes todavía.</li>
+                </ul>
+                <details class="cx-editar mt-2">
+                    <summary>➕ Añadir participante</summary>
+                    <form t-attf-action="/economia/cuotas/suscripcion/#{s.id}/participante" method="post" class="cx-formulario">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label>Nombre <input type="text" name="name" required="" maxlength="100"/></label>
+                        <label>Teléfono (con 34) <input type="tel" name="telefono" required="" maxlength="30" placeholder="34600000000"/></label>
+                        <label>Cuota (€) <input type="text" name="importe" required="" inputmode="decimal"/></label>
+                        <div class="cx-acciones"><button type="submit" class="cx-boton">Añadir</button></div>
+                    </form>
+                </details>
+                <details class="cx-editar mt-2">
+                    <summary>✏️ Editar la suscripción</summary>
+                    <form t-attf-action="/economia/cuotas/suscripcion/#{s.id}" method="post" class="cx-formulario">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <label>Servicio <input type="text" name="name" required="" maxlength="100" t-att-value="s.name"/></label>
+                        <label>Precio mensual total (€) <input type="text" name="importe_total" inputmode="decimal" t-att-value="decimal_campo(s.importe_total)"/></label>
+                        <label>Día de cobro (1–28) <input type="number" name="dia_cobro" min="1" max="28" inputmode="numeric" t-att-value="s.dia_cobro"/></label>
+                        <label>Datos para el Bizum <input type="text" name="datos_bizum" required="" maxlength="200" t-att-value="s.datos_bizum"/></label>
+                        <label class="cx-ancho">Notas <textarea name="notas" maxlength="2000" t-out="s.notas or ''"/></label>
+                        <label class="cx-casilla"><input type="checkbox" name="activa" value="1" t-att-checked="s.activa or None"/> Activa</label>
+                        <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                    </form>
+                    <t t-if="not s.cuota_ids" t-call="conectores.web_borrar" accion="'/economia/cuotas/suscripcion/%s/borrar' % s.id"/>
+                </details>
+            </section>
+        </t>
+    </template>
+
+    <template id="web_plantillas" name="Cuotas: mensajes">
+        <t t-call="conectores.web_pagina" titulo="'Mensajes de WhatsApp'" acento="'#2bb673'" pestanas="pestanas" actual="actual"
+           subtitulo="'%s activos · se eligen al azar' % len(lista.filtered('activa'))">
+            <p class="cx-suave">Variables: {nombre} {servicio} {importe} {mes} {bizum} {dias}. Cada envío usa uno al azar, distinto del anterior.</p>
+            <t t-foreach="tipos" t-as="tipo">
+                <section class="cx-bloque">
+                    <h2 t-out="tipo[1]"/>
+                    <ul class="cx-lista">
+                        <li t-foreach="lista.filtered(lambda p: p.tipo == tipo[0])" t-as="p" t-att-class="'cx-fila' + ('' if p.activa else ' cx-hecho')">
+                            <div class="cx-fila-principal"><span t-out="p.name"/><small t-out="p.texto"/></div>
+                            <span t-if="not p.activa" class="cx-etiqueta">Desactivado</span>
+                            <details class="cx-editar">
+                                <summary>✏️ Editar</summary>
+                                <form t-attf-action="/economia/cuotas/plantilla/#{p.id}" method="post" class="cx-formulario">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <label>Nombre <input type="text" name="name" required="" maxlength="100" t-att-value="p.name"/></label>
+                                    <label>Tipo
+                                        <select name="tipo">
+                                            <option t-foreach="tipos" t-as="o" t-att-value="o[0]" t-out="o[1]" t-att-selected="(p.tipo == o[0]) or None"/>
+                                        </select></label>
+                                    <label class="cx-ancho">Texto <textarea name="texto" required="" maxlength="1000" t-out="p.texto"/></label>
+                                    <label class="cx-casilla"><input type="checkbox" name="activa" value="1" t-att-checked="p.activa or None"/> Activo</label>
+                                    <div class="cx-acciones"><button type="submit" class="cx-boton">Guardar</button></div>
+                                </form>
+                                <t t-call="conectores.web_borrar" accion="'/economia/cuotas/plantilla/%s/borrar' % p.id"/>
+                            </details>
+                        </li>
+                    </ul>
+                </section>
+            </t>
+            <details class="cx-bloque">
+                <summary>➕ Nuevo mensaje</summary>
+                <form action="/economia/cuotas/plantilla/nueva" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Nombre <input type="text" name="name" required="" maxlength="100"/></label>
+                    <label>Tipo
+                        <select name="tipo">
+                            <option t-foreach="tipos" t-as="o" t-att-value="o[0]" t-out="o[1]"/>
+                        </select></label>
+                    <label class="cx-ancho">Texto <textarea name="texto" required="" maxlength="1000" placeholder="¡Hola {nombre}! Te toca {servicio} de {mes}: {importe}. Bizum {bizum}."/></label>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton">Añadir</button></div>
+                </form>
+            </details>
+        </t>
+    </template>
+
+    <template id="web_envios" name="Cuotas: envíos">
+        <t t-call="conectores.web_pagina" titulo="'Envíos'" acento="'#2bb673'" pestanas="pestanas" actual="actual"
+           subtitulo="'Últimos WhatsApp entregados a n8n · máximo %s al día' % maximo">
+            <section class="cx-bloque">
+                <ul t-if="lista" class="cx-lista">
+                    <li t-foreach="lista" t-as="e" class="cx-fila">
+                        <div class="cx-fila-principal">
+                            <span><t t-out="e.cuota_id.participante_id.name"/> · <t t-out="e.cuota_id.suscripcion_id.name"/></span>
+                            <small><t t-out="fecha(e.fecha, True)"/> · <t t-out="tipos.get(e.tipo)"/> · <t t-out="nombre_mes(e.cuota_id.mes)"/></small>
+                            <small t-out="e.texto"/>
+                        </div>
+                        <span t-att-class="'cx-etiqueta ' + (e.resultado == 'enviado' and 'cx-verde' or 'cx-rojo')"
+                              t-out="e.resultado == 'enviado' and 'Enviado' or 'Error'"/>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Todavía no se ha mandado nada.</p>
+            </section>
+        </t>
+    </template>
+
+    <!-- Ajuste propio en /ajustes-automatizacion (solo administradores; la ruta POST es de este módulo) -->
+    <template id="web_ajustes" inherit_id="conectores.web_ajustes" name="Cuotas: ajustes">
+        <xpath expr="//div[@id='cx_ajustes_modulos']" position="inside">
+            <section class="cx-bloque">
+                <h2>🤝 Economía: cuotas compartidas</h2>
+                <p class="cx-suave">Tope de WhatsApps al día (anti-bloqueo): lo que no cabe sale al día siguiente.</p>
+                <form action="/ajustes-automatizacion/cuotas" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Máximo de envíos al día
+                        <input type="number" name="max_envios_dia" min="1" max="200" inputmode="numeric"
+                               t-att-value="parametro('cuotas_compartidas.max_envios_dia', '15')"/></label>
+                    <button type="submit" class="cx-boton">Guardar</button>
+                </form>
+            </section>
+        </xpath>
+    </template>
+</odoo>

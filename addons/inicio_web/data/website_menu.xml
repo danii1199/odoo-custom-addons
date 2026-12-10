@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Apartados en el menú del sitio web, justo después de la portada: «Personal» solo para quien tenga su grupo y
+     «Juegos» para todos (también sin sesión). Odoo copia el menú para cada sitio: los grupos se escriben en todas las
+     copias, también al actualizar. -->
+<odoo>
+    <data noupdate="1">
+        <record id="website_menu_personal" model="website.menu">
+            <field name="name">Personal</field>
+            <field name="url">/personal</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">12</field>
+        </record>
+        <record id="website_menu_juegos" model="website.menu">
+            <field name="name">Juegos</field>
+            <field name="url">/juegos</field>
+            <field name="parent_id" ref="website.main_menu"/>
+            <field name="sequence">13</field>
+        </record>
+    </data>
+    <data noupdate="0">
+        <function model="website.menu" name="write">
+            <function model="website.menu" name="search" eval="[[('manual_url', '=', '/personal')]]"/>
+            <value eval="{'group_ids': [(6, 0, [ref('group_personal')])]}"/>
+        </function>
+        <function model="website.menu" name="write">
+            <function model="website.menu" name="search" eval="[[('manual_url', '=', '/juegos')]]"/>
+            <value eval="{'group_ids': [(5,)]}"/>
+        </function>
+    </data>
+</odoo>

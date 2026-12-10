@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_vehiculo,Vehículos,coche.vehiculo,diario_coche.group_user,crud,
+access_repostaje,Repostajes,coche.repostaje,diario_coche.group_user,crud,
+access_tipo,Tipos de mantenimiento,coche.mantenimiento.tipo,diario_coche.group_user,crud,
+access_mantenimiento,Mantenimientos,coche.mantenimiento,diario_coche.group_user,crud,

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mapas y rasgos de «En partida» (/overwatch/partida). Los mapas vienen de OverFast («Buscar actualizaciones»);
+     los rasgos de cada mapa y de cada héroe deciden qué héroes salen recomendados. -->
+<odoo>
+    <record id="view_map_list" model="ir.ui.view">
+        <field name="name">ow.map.list</field>
+        <field name="model">ow.map</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="mode"/>
+                <field name="name"/>
+                <field name="traits_text"/>
+                <field name="location" optional="hide"/>
+                <field name="key" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_map_form" model="ir.ui.view">
+        <field name="name">ow.map.form</field>
+        <field name="model">ow.map</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archivado" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="mode"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="key"/>
+                            <field name="screenshot_url" widget="url"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">Un héroe sale recomendado si comparte algún rasgo con el mapa; su puesto es la suma
+                        de los pesos de los rasgos que comparte (3 = lo que más define el mapa, 1 = secundario).</p>
+                    <field name="trait_line_ids">
+                        <list editable="bottom">
+                            <field name="trait_id"/>
+                            <field name="weight"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_map_search" model="ir.ui.view">
+        <field name="name">ow.map.search</field>
+        <field name="model">ow.map</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="trait_ids"/>
+                <filter name="no_traits" string="Sin rasgos" domain="[('trait_line_ids', '=', False)]"/>
+                <filter name="archived" string="Archivados" domain="[('active', '=', False)]"/>
+                <filter name="group_mode" string="Modo" context="{'group_by': 'mode'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_maps" model="ir.actions.act_window">
+        <field name="name">Mapas</field>
+        <field name="res_model">ow.map</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_mode': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Sin mapas todavía</p>
+            <p>Llegan de OverFast con «Buscar actualizaciones» (en Héroes) o «Actualizar catálogo».</p>
+        </field>
+    </record>
+
+    <record id="view_trait_list" model="ir.ui.view">
+        <field name="name">ow.trait.list</field>
+        <field name="model">ow.trait</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="short"/>
+                <field name="description"/>
+                <field name="key" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_traits" model="ir.actions.act_window">
+        <field name="name">Rasgos de mapa</field>
+        <field name="res_model">ow.trait</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

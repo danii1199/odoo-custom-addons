@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Cuotas: una vez al día a las 11:00 (hora de Madrid en invierno; 12:00 en verano): genera las cuotas del mes
+         cuando llega el día de cobro (5 por defecto), manda primeros avisos y recordatorios y te resume lo pendiente
+         por Telegram. (id heredado de cuotas_compartidas: scripts/renombrar.py) -->
+    <record id="cron_diario" model="ir.cron">
+        <field name="name">Economía · Cuotas: cuotas del mes y recordatorios</field>
+        <field name="model_id" ref="model_cuota_mensual"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_diario()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 10:00:00')"/>
+    </record>
+    <!-- Bancos: saldo y movimientos cada 6 horas (los bancos solo dejan unas pocas consultas al día sin ti delante) -->
+    <record id="cron_bancos" model="ir.cron">
+        <field name="name">Economía · Bancos: saldos y movimientos</field>
+        <field name="model_id" ref="model_economia_cuenta"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_sincronizar()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">6</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <!-- Diario a las 8:00: saldo del día, avisos de recibos, presupuesto y permisos de los bancos por caducar -->
+    <record id="cron_economia" model="ir.cron">
+        <field name="name">Economía: saldos del día, recibos, presupuesto y permisos</field>
+        <field name="model_id" ref="model_economia_diario"/>
+        <field name="state">code</field>
+        <field name="code">model._cron()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 07:00:00')"/>
+    </record>
+</odoo>

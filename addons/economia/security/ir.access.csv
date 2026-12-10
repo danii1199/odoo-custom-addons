@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_suscripcion,Suscripciones compartidas,cuota.suscripcion,economia.group_user,crud,
+access_participante,Participantes,cuota.participante,economia.group_user,crud,
+access_plantilla,Plantillas de WhatsApp,cuota.plantilla,economia.group_user,crud,
+access_cuota,Cuotas mensuales,cuota.mensual,economia.group_user,crud,
+access_envio,WhatsApp enviados,cuota.envio,economia.group_user,r,
+access_conexion,Economía: permisos con los bancos,economia.conexion,economia.group_user,crud,
+access_cuenta,Economía: cuentas,economia.cuenta,economia.group_user,crud,
+access_saldo,Economía: saldos por día,economia.saldo,economia.group_user,crud,
+access_movimiento,Economía: movimientos,economia.movimiento,economia.group_user,crud,
+access_categoria,Economía: categorías,economia.categoria,economia.group_user,crud,
+access_regla,Economía: reglas,economia.regla,economia.group_user,crud,
+access_recibo,Economía: recibos,economia.recibo,economia.group_user,crud,

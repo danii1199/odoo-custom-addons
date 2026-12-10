@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Categorías y reglas de partida (noupdate: se cambian desde la web, en Movimientos → Categorías). Las reglas
+     buscan el texto en el concepto (sin tildes ni mayúsculas); al recategorizar un movimiento se pueden crear más. -->
+<odoo noupdate="1">
+    <record id="categoria_supermercado" model="economia.categoria">
+        <field name="name">Supermercado</field><field name="icono">🛒</field><field name="tipo">gasto</field><field name="sequence">10</field>
+    </record>
+    <record id="regla_supermercado_0" model="economia.regla"><field name="texto">mercadona</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_1" model="economia.regla"><field name="texto">carrefour</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_2" model="economia.regla"><field name="texto">lidl</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_3" model="economia.regla"><field name="texto">alcampo</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_4" model="economia.regla"><field name="texto">aldi</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_5" model="economia.regla"><field name="texto">eroski</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_6" model="economia.regla"><field name="texto">hipercor</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_7" model="economia.regla"><field name="texto">supercor</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_8" model="economia.regla"><field name="texto">consum coop</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_9" model="economia.regla"><field name="texto">ahorramas</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_10" model="economia.regla"><field name="texto">bm supermercados</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_11" model="economia.regla"><field name="texto">simply</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_12" model="economia.regla"><field name="texto">froiz</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="regla_supermercado_13" model="economia.regla"><field name="texto">gadis</field><field name="categoria_id" ref="categoria_supermercado"/><field name="sentido">gasto</field></record>
+    <record id="categoria_restaurantes" model="economia.categoria">
+        <field name="name">Restaurantes y bares</field><field name="icono">🍽</field><field name="tipo">gasto</field><field name="sequence">20</field>
+    </record>
+    <record id="regla_restaurantes_0" model="economia.regla"><field name="texto">restaurante</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_1" model="economia.regla"><field name="texto">burger king</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_2" model="economia.regla"><field name="texto">mcdonald</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_3" model="economia.regla"><field name="texto">telepizza</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_4" model="economia.regla"><field name="texto">domino</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_5" model="economia.regla"><field name="texto">just eat</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_6" model="economia.regla"><field name="texto">glovo</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_7" model="economia.regla"><field name="texto">uber eats</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_8" model="economia.regla"><field name="texto">starbucks</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_9" model="economia.regla"><field name="texto">foster</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_10" model="economia.regla"><field name="texto">100 montaditos</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_11" model="economia.regla"><field name="texto">kfc</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_12" model="economia.regla"><field name="texto">vips</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="regla_restaurantes_13" model="economia.regla"><field name="texto">goiko</field><field name="categoria_id" ref="categoria_restaurantes"/><field name="sentido">gasto</field></record>
+    <record id="categoria_transporte" model="economia.categoria">
+        <field name="name">Transporte y gasolina</field><field name="icono">⛽</field><field name="tipo">gasto</field><field name="sequence">30</field>
+    </record>
+    <record id="regla_transporte_0" model="economia.regla"><field name="texto">repsol</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_1" model="economia.regla"><field name="texto">cepsa</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_2" model="economia.regla"><field name="texto">galp</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_3" model="economia.regla"><field name="texto">petronor</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_4" model="economia.regla"><field name="texto">ballenoil</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_5" model="economia.regla"><field name="texto">plenoil</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_6" model="economia.regla"><field name="texto">gasolinera</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_7" model="economia.regla"><field name="texto">estacion de servicio</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_8" model="economia.regla"><field name="texto">renfe</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_9" model="economia.regla"><field name="texto">metro de madrid</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_10" model="economia.regla"><field name="texto">emt madrid</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_11" model="economia.regla"><field name="texto">cabify</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_12" model="economia.regla"><field name="texto">uber trip</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_13" model="economia.regla"><field name="texto">bolt</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_14" model="economia.regla"><field name="texto">blablacar</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_15" model="economia.regla"><field name="texto">autopista</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_16" model="economia.regla"><field name="texto">peaje</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_17" model="economia.regla"><field name="texto">parking</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="regla_transporte_18" model="economia.regla"><field name="texto">telpark</field><field name="categoria_id" ref="categoria_transporte"/><field name="sentido">gasto</field></record>
+    <record id="categoria_casa" model="economia.categoria">
+        <field name="name">Casa y facturas</field><field name="icono">🏠</field><field name="tipo">gasto</field><field name="sequence">40</field>
+    </record>
+    <record id="regla_casa_0" model="economia.regla"><field name="texto">iberdrola</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_1" model="economia.regla"><field name="texto">endesa</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_2" model="economia.regla"><field name="texto">naturgy</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_3" model="economia.regla"><field name="texto">totalenergies</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_4" model="economia.regla"><field name="texto">holaluz</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_5" model="economia.regla"><field name="texto">canal de isabel</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_6" model="economia.regla"><field name="texto">movistar</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_7" model="economia.regla"><field name="texto">vodafone</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_8" model="economia.regla"><field name="texto">orange</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_9" model="economia.regla"><field name="texto">digi spain</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_10" model="economia.regla"><field name="texto">jazztel</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_11" model="economia.regla"><field name="texto">masmovil</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_12" model="economia.regla"><field name="texto">pepephone</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_13" model="economia.regla"><field name="texto">lowi</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_14" model="economia.regla"><field name="texto">simyo</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_15" model="economia.regla"><field name="texto">alquiler</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_16" model="economia.regla"><field name="texto">comunidad de propietarios</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_17" model="economia.regla"><field name="texto">ikea</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="regla_casa_18" model="economia.regla"><field name="texto">leroy merlin</field><field name="categoria_id" ref="categoria_casa"/><field name="sentido">gasto</field></record>
+    <record id="categoria_suscripciones" model="economia.categoria">
+        <field name="name">Suscripciones</field><field name="icono">🔁</field><field name="tipo">gasto</field><field name="sequence">50</field>
+    </record>
+    <record id="regla_suscripciones_0" model="economia.regla"><field name="texto">netflix</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_1" model="economia.regla"><field name="texto">spotify</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_2" model="economia.regla"><field name="texto">hbo</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_3" model="economia.regla"><field name="texto">disney</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_4" model="economia.regla"><field name="texto">prime video</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_5" model="economia.regla"><field name="texto">amazon prime</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_6" model="economia.regla"><field name="texto">google one</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_7" model="economia.regla"><field name="texto">icloud</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_8" model="economia.regla"><field name="texto">apple.com</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_9" model="economia.regla"><field name="texto">youtube</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_10" model="economia.regla"><field name="texto">dazn</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_11" model="economia.regla"><field name="texto">playstation</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_12" model="economia.regla"><field name="texto">xbox</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_13" model="economia.regla"><field name="texto">nintendo</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_14" model="economia.regla"><field name="texto">chatgpt</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="regla_suscripciones_15" model="economia.regla"><field name="texto">openai</field><field name="categoria_id" ref="categoria_suscripciones"/><field name="sentido">gasto</field></record>
+    <record id="categoria_compras" model="economia.categoria">
+        <field name="name">Compras</field><field name="icono">🛍</field><field name="tipo">gasto</field><field name="sequence">60</field>
+    </record>
+    <record id="regla_compras_0" model="economia.regla"><field name="texto">amazon</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_1" model="economia.regla"><field name="texto">aliexpress</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_2" model="economia.regla"><field name="texto">zara</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_3" model="economia.regla"><field name="texto">primark</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_4" model="economia.regla"><field name="texto">decathlon</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_5" model="economia.regla"><field name="texto">el corte ingles</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_6" model="economia.regla"><field name="texto">mediamarkt</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_7" model="economia.regla"><field name="texto">pccomponentes</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_8" model="economia.regla"><field name="texto">fnac</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_9" model="economia.regla"><field name="texto">shein</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_10" model="economia.regla"><field name="texto">wallapop</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_11" model="economia.regla"><field name="texto">vinted</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="regla_compras_12" model="economia.regla"><field name="texto">temu</field><field name="categoria_id" ref="categoria_compras"/><field name="sentido">gasto</field></record>
+    <record id="categoria_ocio" model="economia.categoria">
+        <field name="name">Ocio</field><field name="icono">🎉</field><field name="tipo">gasto</field><field name="sequence">70</field>
+    </record>
+    <record id="regla_ocio_0" model="economia.regla"><field name="texto">cines</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_1" model="economia.regla"><field name="texto">yelmo</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_2" model="economia.regla"><field name="texto">cinesa</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_3" model="economia.regla"><field name="texto">ticketmaster</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_4" model="economia.regla"><field name="texto">entradas.com</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_5" model="economia.regla"><field name="texto">steam</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_6" model="economia.regla"><field name="texto">teatro</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_7" model="economia.regla"><field name="texto">museo</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="regla_ocio_8" model="economia.regla"><field name="texto">wegow</field><field name="categoria_id" ref="categoria_ocio"/><field name="sentido">gasto</field></record>
+    <record id="categoria_salud" model="economia.categoria">
+        <field name="name">Salud y deporte</field><field name="icono">💊</field><field name="tipo">gasto</field><field name="sequence">80</field>
+    </record>
+    <record id="regla_salud_0" model="economia.regla"><field name="texto">farmacia</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_1" model="economia.regla"><field name="texto">clinica</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_2" model="economia.regla"><field name="texto">dentista</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_3" model="economia.regla"><field name="texto">optica</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_4" model="economia.regla"><field name="texto">gimnasio</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_5" model="economia.regla"><field name="texto">basic-fit</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_6" model="economia.regla"><field name="texto">basic fit</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_7" model="economia.regla"><field name="texto">mcfit</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_8" model="economia.regla"><field name="texto">anytime fitness</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_9" model="economia.regla"><field name="texto">sanitas</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="regla_salud_10" model="economia.regla"><field name="texto">adeslas</field><field name="categoria_id" ref="categoria_salud"/><field name="sentido">gasto</field></record>
+    <record id="categoria_viajes" model="economia.categoria">
+        <field name="name">Viajes</field><field name="icono">✈️</field><field name="tipo">gasto</field><field name="sequence">90</field>
+    </record>
+    <record id="regla_viajes_0" model="economia.regla"><field name="texto">ryanair</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_1" model="economia.regla"><field name="texto">vueling</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_2" model="economia.regla"><field name="texto">iberia</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_3" model="economia.regla"><field name="texto">booking</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_4" model="economia.regla"><field name="texto">airbnb</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_5" model="economia.regla"><field name="texto">hotel</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_6" model="economia.regla"><field name="texto">expedia</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="regla_viajes_7" model="economia.regla"><field name="texto">easyjet</field><field name="categoria_id" ref="categoria_viajes"/><field name="sentido">gasto</field></record>
+    <record id="categoria_regalos_gasto" model="economia.categoria">
+        <field name="name">Regalos</field><field name="icono">🎁</field><field name="tipo">gasto</field><field name="sequence">100</field>
+    </record>
+    <record id="categoria_bancos" model="economia.categoria">
+        <field name="name">Comisiones y bancos</field><field name="icono">🏦</field><field name="tipo">gasto</field><field name="sequence">110</field>
+    </record>
+    <record id="regla_bancos_0" model="economia.regla"><field name="texto">comision</field><field name="categoria_id" ref="categoria_bancos"/><field name="sentido">gasto</field></record>
+    <record id="regla_bancos_1" model="economia.regla"><field name="texto">cuota tarjeta</field><field name="categoria_id" ref="categoria_bancos"/><field name="sentido">gasto</field></record>
+    <record id="regla_bancos_2" model="economia.regla"><field name="texto">intereses deudores</field><field name="categoria_id" ref="categoria_bancos"/><field name="sentido">gasto</field></record>
+    <record id="categoria_otros_gastos" model="economia.categoria">
+        <field name="name">Otros gastos</field><field name="icono">❔</field><field name="tipo">gasto</field><field name="sequence">120</field>
+    </record>
+    <record id="categoria_nomina" model="economia.categoria">
+        <field name="name">Nómina</field><field name="icono">💼</field><field name="tipo">ingreso</field><field name="sequence">130</field>
+    </record>
+    <record id="regla_nomina_0" model="economia.regla"><field name="texto">nomina</field><field name="categoria_id" ref="categoria_nomina"/><field name="sentido">ingreso</field></record>
+    <record id="regla_nomina_1" model="economia.regla"><field name="texto">abono de nomina</field><field name="categoria_id" ref="categoria_nomina"/><field name="sentido">ingreso</field></record>
+    <record id="categoria_cuotas" model="economia.categoria">
+        <field name="name">Cuotas compartidas</field><field name="icono">🤝</field><field name="tipo">ingreso</field><field name="sequence">140</field>
+    </record>
+    <record id="categoria_ayudas" model="economia.categoria">
+        <field name="name">Regalos y ayudas</field><field name="icono">🎁</field><field name="tipo">ingreso</field><field name="sequence">150</field>
+    </record>
+    <record id="categoria_bizum_recibido" model="economia.categoria">
+        <field name="name">Bizum y transferencias recibidas</field><field name="icono">📲</field><field name="tipo">ingreso</field><field name="sequence">160</field>
+    </record>
+    <record id="regla_bizum_recibido_0" model="economia.regla"><field name="texto">bizum</field><field name="categoria_id" ref="categoria_bizum_recibido"/><field name="sentido">ingreso</field></record>
+    <record id="regla_bizum_recibido_1" model="economia.regla"><field name="texto">transferencia recibida</field><field name="categoria_id" ref="categoria_bizum_recibido"/><field name="sentido">ingreso</field></record>
+    <record id="regla_bizum_recibido_2" model="economia.regla"><field name="texto">transferencia a su favor</field><field name="categoria_id" ref="categoria_bizum_recibido"/><field name="sentido">ingreso</field></record>
+    <record id="categoria_otros_ingresos" model="economia.categoria">
+        <field name="name">Otros ingresos</field><field name="icono">➕</field><field name="tipo">ingreso</field><field name="sequence">170</field>
+    </record>
+    <record id="regla_otros_ingresos_0" model="economia.regla"><field name="texto">intereses</field><field name="categoria_id" ref="categoria_otros_ingresos"/><field name="sentido">ingreso</field></record>
+    <record id="regla_otros_ingresos_1" model="economia.regla"><field name="texto">devolucion</field><field name="categoria_id" ref="categoria_otros_ingresos"/><field name="sentido">ingreso</field></record>
+    <record id="regla_otros_ingresos_2" model="economia.regla"><field name="texto">reembolso</field><field name="categoria_id" ref="categoria_otros_ingresos"/><field name="sentido">ingreso</field></record>
+    <record id="categoria_traspaso" model="economia.categoria">
+        <field name="name">Traspaso entre cuentas</field><field name="icono">🔄</field><field name="tipo">traspaso</field><field name="sequence">180</field>
+    </record>
+    <record id="regla_traspaso_0" model="economia.regla"><field name="texto">traspaso</field><field name="categoria_id" ref="categoria_traspaso"/><field name="sentido">todos</field></record>
+    <record id="regla_traspaso_1" model="economia.regla"><field name="texto">transferencia entre cuentas</field><field name="categoria_id" ref="categoria_traspaso"/><field name="sentido">todos</field></record>
+    <record id="regla_traspaso_2" model="economia.regla"><field name="texto">traspaso a cuenta</field><field name="categoria_id" ref="categoria_traspaso"/><field name="sentido">todos</field></record>
+</odoo>

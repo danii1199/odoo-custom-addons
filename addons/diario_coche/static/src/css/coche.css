@@ -1,0 +1,20 @@
+/* Coche: un fondo por apartado (2026-12-10). Dibujos de static/src/fondos/, que genera scripts/fondos.py; las variables --fz-*
+   las pinta inicio_web (fondos.css) y --cx-panel es el color de las fichas. De menos a más concreto: gana la última. */
+.cx-app[data-app^=coche] { --cx-radio: 8px; }
+.cx-app[data-app^=coche] > .cx-cabecera { border-bottom: 4px dashed #fdf3d0; }
+/* Resumen: el mapa y la carretera */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=coche]) {
+    --fz-base: #14495c; --fz-barra: #0c3242; --fz-posicion: center; --fz-imagen: url("/diario_coche/static/src/fondos/resumen.svg"); }
+.cx-app[data-app^=coche] { --cx-panel: #0e3444; }
+/* Repostajes: la gasolinera */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=coche-repostajes]) {
+    --fz-base: #1a5567; --fz-barra: #0e3946; --fz-posicion: center; --fz-imagen: url("/diario_coche/static/src/fondos/repostajes.svg"); }
+.cx-app[data-app^=coche-repostajes] { --cx-panel: #0f3d4b; }
+/* Mantenimiento: el taller */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=coche-mantenimiento]) {
+    --fz-base: #3d5966; --fz-barra: #263a44; --fz-posicion: center; --fz-imagen: url("/diario_coche/static/src/fondos/mantenimiento.svg"); }
+.cx-app[data-app^=coche-mantenimiento] { --cx-panel: #263b45; }
+/* Vehículos: el aparcamiento desde arriba */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=coche-vehiculos]) {
+    --fz-base: #34505c; --fz-barra: #22363f; --fz-posicion: center; --fz-imagen: url("/diario_coche/static/src/fondos/vehiculos.svg"); }
+.cx-app[data-app^=coche-vehiculos] { --cx-panel: #21363f; }

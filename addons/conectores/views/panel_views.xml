@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_panel_form" model="ir.ui.view">
+        <field name="name">conectores.panel.form</field>
+        <field name="model">conectores.panel</field>
+        <field name="arch" type="xml">
+            <form string="Conectores">
+                <sheet>
+                    <h2>Conectores: Telegram, worker y n8n</h2>
+                    <p class="text-muted">Los secretos están en el <code>.env</code> del servidor (no aquí). Para saber
+                        tu chat id, escribe <code>/start</code> al bot cuando el webhook esté registrado.</p>
+                    <field name="resumen" nolabel="1"/>
+                    <group>
+                        <field name="envios_activos"/>
+                    </group>
+                    <field name="resultado" nolabel="1" invisible="not resultado" class="fw-bold"/>
+                </sheet>
+                <footer>
+                    <button name="action_guardar" type="object" string="Guardar" class="btn-primary"/>
+                    <button name="action_probar_telegram" type="object" string="Probar Telegram"/>
+                    <button name="action_registrar_webhook" type="object" string="Registrar webhook de Telegram"/>
+                    <button name="action_probar_worker" type="object" string="Probar worker"/>
+                    <button name="action_probar_n8n" type="object" string="Probar n8n"/>
+                    <button special="cancel" string="Cerrar"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_panel" model="ir.actions.act_window">
+        <field name="name">Conectores</field>
+        <field name="res_model">conectores.panel</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_conectores" name="Conectores" parent="base.menu_administration" action="action_panel"
+              groups="base.group_system" sequence="90"/>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="Economía" groups="group_user" web_icon="economia,static/description/icon.png" sequence="45"/>
+    <menuitem id="menu_movimientos" name="Movimientos" parent="menu_root" action="action_movimientos" sequence="1"/>
+    <menuitem id="menu_cuentas" name="Cuentas" parent="menu_root" action="action_cuentas" sequence="2"/>
+    <menuitem id="menu_recibos" name="Recibos" parent="menu_root" action="action_recibos" sequence="3"/>
+    <menuitem id="menu_cuotas_raiz" name="Cuotas" parent="menu_root" sequence="4"/>
+    <menuitem id="menu_cuotas" name="Cuotas" parent="menu_cuotas_raiz" action="action_cuotas" sequence="1"/>
+    <menuitem id="menu_suscripciones" name="Suscripciones" parent="menu_cuotas_raiz" action="action_suscripciones" sequence="2"/>
+    <menuitem id="menu_plantillas" name="Plantillas" parent="menu_cuotas_raiz" action="action_plantillas" sequence="3"/>
+    <menuitem id="menu_envios" name="Envíos" parent="menu_cuotas_raiz" action="action_envios" sequence="4"/>
+    <menuitem id="menu_configuracion" name="Configuración" parent="menu_root" sequence="9"/>
+    <menuitem id="menu_categorias" name="Categorías" parent="menu_configuracion" action="action_categorias" sequence="1"/>
+    <menuitem id="menu_reglas" name="Reglas" parent="menu_configuracion" action="action_reglas" sequence="2"/>
+    <menuitem id="menu_conexiones" name="Bancos conectados" parent="menu_configuracion" action="action_conexiones" sequence="3"/>
+</odoo>

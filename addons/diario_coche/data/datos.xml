@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El coche del usuario y los tipos de mantenimiento con intervalos orientativos de un Corolla híbrido (editables). -->
+<odoo noupdate="1">
+    <record id="vehiculo_corolla" model="coche.vehiculo">
+        <field name="name">Toyota Corolla 2023</field>
+        <field name="marca">Toyota</field>
+        <field name="modelo">Corolla</field>
+        <field name="anio">2023</field>
+        <field name="combustible">hibrido</field>
+    </record>
+
+    <record id="tipo_aceite" model="coche.mantenimiento.tipo">
+        <field name="name">Aceite y filtro de aceite</field><field name="sequence">1</field><field name="icono">🛢️</field>
+        <field name="intervalo_km">15000</field><field name="intervalo_meses">12</field>
+    </record>
+    <record id="tipo_filtros" model="coche.mantenimiento.tipo">
+        <field name="name">Filtros (aire y habitáculo)</field><field name="sequence">2</field><field name="icono">🌬️</field>
+        <field name="intervalo_km">30000</field><field name="intervalo_meses">24</field>
+    </record>
+    <record id="tipo_pastillas" model="coche.mantenimiento.tipo">
+        <field name="name">Pastillas de freno</field><field name="sequence">3</field><field name="icono">🛑</field>
+        <field name="intervalo_km">40000</field><field name="intervalo_meses">0</field>
+    </record>
+    <record id="tipo_neumaticos" model="coche.mantenimiento.tipo">
+        <field name="name">Neumáticos</field><field name="sequence">4</field><field name="icono">🛞</field>
+        <field name="intervalo_km">40000</field><field name="intervalo_meses">60</field>
+    </record>
+    <record id="tipo_seguro" model="coche.mantenimiento.tipo">
+        <field name="name">Seguro</field><field name="sequence">5</field><field name="icono">📄</field>
+        <field name="intervalo_km">0</field><field name="intervalo_meses">12</field>
+    </record>
+    <record id="tipo_itv" model="coche.mantenimiento.tipo">
+        <field name="name">ITV</field><field name="sequence">6</field><field name="icono">🔍</field>
+        <field name="intervalo_km">0</field><field name="intervalo_meses">24</field>
+    </record>
+</odoo>

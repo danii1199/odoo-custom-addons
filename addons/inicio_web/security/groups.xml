@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «Personal»: apartado del sitio con las apps de uso propio (SECCIONES["personal"] en models/website.py). Quien tenga el grupo
+     ve «Personal» en el menú del sitio y la página /personal, y esas apps dejan de salirle sueltas en el menú y en la
+     portada. Los demás no ven nada. Al instalar, solo Dani (base.user_admin). No da acceso a las apps: cada una sigue
+     pidiendo su grupo. -->
+<odoo>
+    <record id="module_category_personal" model="ir.module.category">
+        <field name="name">Personal</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="privilege_personal" model="res.groups.privilege">
+        <field name="name">Personal</field>
+        <field name="description">Apartado «Personal» del sitio web (/personal) con las apps de uso propio.</field>
+        <field name="category_id" ref="module_category_personal"/>
+    </record>
+
+    <record id="group_personal" model="res.groups">
+        <field name="name">Usuario</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_personal"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>
