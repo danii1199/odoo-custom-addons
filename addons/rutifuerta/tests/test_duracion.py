@@ -28,3 +28,22 @@ class TestDuracion(TransactionCase):
         self.assertNotIn("homeMinutes", catalog.clean_item({"id": 1, "title": "x", "homeMinutes": "9; drop"}))
         rec = self.env["fuerta.routine"].create({"fuerta_id": 999999, "data": it})
         self.assertEqual(rec.duration_minutes, 33)
+
+    def test_calentamiento_incluido(self):
+        clase = "Entrenadores: Ana y Jorge Minutado: 1:33 saludos 05:28 calentamiento 15:35 empieza la rutina"
+        self.assertTrue(catalog.enrich({"title": "AMRAP 1", "description": clase})["warmupIncluded"])
+        self.assertTrue(catalog.enrich({"title": "x", "description": "Bloque 1 (calentamiento): 3 minutos."})["warmupIncluded"])
+        for aparte in ("◽ Calentamiento: Pulsa aquí", "te recomendamos hacer previamente un calentamiento."):
+            self.assertFalse(catalog.enrich({"title": "x", "description": aparte})["warmupIncluded"])
+
+    def test_sin_calentamiento_aparte(self):
+        from ..services import generator
+        from .test_cardio import _rutina
+        self.env["fuerta.history"].search([]).unlink()
+        self.env["fuerta.routine"].search([]).unlink()
+        filas = [_rutina(1, "Calentamiento 1", "Calentamiento", 5), _rutina(2, "AMRAP 1", "Fuerza", 20),
+                 _rutina(3, "Abdominales 1", "Fuerza", 5)]
+        filas[1]["data"]["description"] = "Minutado: 1:33 saludos 05:28 calentamiento 15:35 empieza la rutina"
+        self.env["fuerta.routine"].create(filas)
+        res = generator.generate(self.env, {"minutes": 25, "groups": ["Fullbody", "Core"], "warmup": True, "seed": 1})
+        self.assertEqual([b["id"] for b in res["blocks"]], [2, 3])

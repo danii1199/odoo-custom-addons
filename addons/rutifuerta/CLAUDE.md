@@ -101,6 +101,11 @@ Si añades algo a la web, añade su equivalente en el backend (y al revés).
   bloqueada sigue en un plan, la tarjeta ofrece «Cambiarla por otra» (`planner.replace_in_plan`, `/api/plan/replace`).
   Lista para desbloquear en «Plan semanal» (`/api/blocked`). Backend: campo `blocked` de `fuerta.routine` (botones en el
   formulario, filtro «Bloqueadas por mí») y «Rutinas que no quiero» en Mis ajustes. Tests: `tests/test_bloqueadas.py`.
+- **Calentamiento incluido** (2026-12-14): unas 20 rutinas (clases AMRAP/EMOM/FOR TIME/HIIT 1-3 con minutado,
+  «Bloque 1 (calentamiento)», «no necesitarás calentamiento») ya lo traen: `catalog.warmup_included` →
+  `warmupIncluded` (el marcador lo manda leído del texto completo). Si el día lleva una, `generate` quita el
+  calentamiento aparte, usa sus minutos para entrenar y la pone la primera. «Calentamiento: Pulsa aquí» es un enlace
+  a otro vídeo y no cuenta. En la tarjeta sale la etiqueta «Con calentamiento».
 - `semana.js`: `save()` sustituye `s`; los chips leen siempre `s.week[i]` al hacer clic (antes editaban el objeto viejo).
 - **Plan sigilo** (2026-10-21, `web/js/sigilo.js`, vista `#/sigilo` enlazada desde Hoy): rutina **propia**, no de
   FuertaFit, para los días sin tiempo: 30:00 justos (calentamiento, 3 asaltos de sombra, fuerza 40/20 × 2 vueltas,

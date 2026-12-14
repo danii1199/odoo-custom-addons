@@ -27,7 +27,7 @@ GROUPS = [g for g, _ in GROUP_RULES]
 SKIP_RX = re.compile(r"fuertakids|test de|embaraz|suelo p[eé]lvico|postparto|posparto|prenatal", re.IGNORECASE)
 
 # Campos que se guardan de cada rutina (lo demás se calcula al cargar).
-RAW_FIELDS = ["id", "title", "url", "durationMinutes", "homeMinutes", "format", "intensity", "location", "trainingType",
+RAW_FIELDS = ["id", "title", "url", "durationMinutes", "homeMinutes", "warmupIncluded", "format", "intensity", "location", "trainingType",
               "materials", "trainers", "tags", "summary", "description", "valuation", "totalViews",
               "publishDate", "previewImage"]
 POST_URL = "https://webapp.fuertafit.com/#/post/"
@@ -71,6 +71,17 @@ _HOME_RX = re.compile(r"versi[oó]n\s+casa(.*?)(?=versi[oó]n\s+gimnasio|$)", re
 _DURATION_RX = re.compile(r"duraci[oó]n(?:\s+total)?\s*:\s*(\d{1,3})\s*min", re.IGNORECASE)
 
 
+# El vídeo ya trae su calentamiento: minutado de las clases («05:28 calentamiento 15:35 empieza la rutina»),
+# «Bloque 1 (calentamiento)» o «no necesitarás calentamiento». «Calentamiento: Pulsa aquí» es un enlace a otro vídeo
+# y «te recomendamos hacer previamente un calentamiento» pide uno aparte: esos no cuentan.
+_WARMUP_INSIDE_RX = re.compile(r"\d[:.\-]\d\d\s*:?\s*(?:empieza (?:el )?)?calentamiento|\(calentamiento\)"
+                               r"|no necesitar[aá]s calentamiento", re.IGNORECASE)
+
+
+def warmup_included(desc):
+    return bool(_WARMUP_INSIDE_RX.search(desc or ""))
+
+
 def home_minutes(desc):
     """Minutos de la versión de casa según la descripción, o None si no los dice."""
     desc = desc or ""
@@ -89,6 +100,7 @@ def enrich(raw):
     it = dict(raw)
     desc = it.get("description", "")
     it["nominalMinutes"] = it.get("durationMinutes")
+    it["warmupIncluded"] = bool(it.get("warmupIncluded")) or warmup_included(desc)
     home = it.get("homeMinutes") or home_minutes(desc)
     if home:
         it["durationMinutes"] = home
@@ -114,6 +126,7 @@ def clean_item(it):
     home = clean.get("homeMinutes")
     if not (isinstance(home, int) and 0 < home <= 180):
         clean.pop("homeMinutes")  # sin dato: se saca de la descripción al cargar
+    clean["warmupIncluded"] = clean.get("warmupIncluded") is True
     return clean
 
 

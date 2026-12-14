@@ -132,6 +132,11 @@ def generate(env, params):
         remaining = minutes - sum(b["durationMinutes"] for b in head + tail)
         main = []
         fill(remaining, main)
+        if head and any(b.get("warmupIncluded") for b in main):
+            # Una rutina del día ya trae su calentamiento: sobra el aparte, y su tiempo va a entrenar.
+            fill(head[0]["durationMinutes"], main)
+            head = []
+            main.sort(key=lambda b: not b.get("warmupIncluded"))  # y va la primera, para no empezar en frío
         blocks = head + main + tail
         total = sum(b["durationMinutes"] for b in blocks)
         # Un grupo pedido que se queda sin rutina (p. ej. el cardio de un día de Torso + Cardio) pesa más que un minuto.

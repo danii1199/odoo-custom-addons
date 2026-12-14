@@ -59,7 +59,8 @@ const PRIORITY_HINT = `<p class="muted prio-hint">¿Vas justo de tiempo? Hazlas 
 /* Tarjeta de rutina reutilizable. opts: {done, onCheck, extra (html de botones), numbered, replace (onclick para
    cambiarla por otra si está bloqueada pero sigue en un plan)} */
 function blockCard(b, i, opts = {}) {
-  const tags = [b.group, b.trainingType, ...(b.materials || [])].filter(Boolean);
+  const tags = [b.group, b.trainingType, b.warmupIncluded && b.trainingType !== "Calentamiento" ? "Con calentamiento" : "",
+                ...(b.materials || [])].filter(Boolean);
   const blocked = BLOCKED.has(b.id);
   const blockBtn = blocked
     ? `<button class="ghost" onclick="toggleBlock(${b.id})" title="Vuelve a proponértela">Desbloquear</button>`

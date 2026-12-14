@@ -55,7 +55,9 @@
       const dur = (home || full).match(/duraci[oó]n(?:\s+total)?\s*:\s*(\d{1,3})\s*min/i);
       items.push({
         id: j.id, title: j.title, durationMinutes: b.durationMinutes,
-        homeMinutes: dur ? +dur[1] : null, format: j.postDuration && j.postDuration.name,
+        homeMinutes: dur ? +dur[1] : null,
+        warmupIncluded: /\d[:.\-]\d\d\s*:?\s*(?:empieza (?:el )?)?calentamiento|\(calentamiento\)|no necesitar[aá]s calentamiento/i.test(full),
+        format: j.postDuration && j.postDuration.name,
         intensity: j.intensity, location: j.trainingLocation, trainingType: j.trainingType && j.trainingType.name,
         materials: (j.materials || []).map(m => m.material && m.material.name).filter(Boolean),
         trainers: (j.trainers || []).map(t => t.trainer && t.trainer.name).filter(Boolean),
