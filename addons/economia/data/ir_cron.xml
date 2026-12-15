@@ -34,4 +34,15 @@
         <field name="interval_type">days</field>
         <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 07:00:00')"/>
     </record>
+    <!-- Cada noche (21:30 en invierno, 22:30 en verano): lo del día y si ha habido efectivo; solo con bot propio -->
+    <record id="cron_resumen" model="ir.cron">
+        <field name="name">Economía: resumen de la noche por Telegram</field>
+        <field name="model_id" ref="model_economia_aviso"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_resumen()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1)).strftime('%Y-%m-%d 20:30:00')"/>
+    </record>
 </odoo>

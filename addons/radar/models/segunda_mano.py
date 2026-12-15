@@ -180,7 +180,7 @@ class Articulo(models.Model):
                                "Ese artículo ya está guardado en esta búsqueda")
 
     def _avisar(self):
-        tg = self.env["conectores.telegram"]
+        tg = self.env["conectores.telegram"].con_bot("radar")
         for a in self:
             plat = dict(self._fields["plataforma"].selection)[a.plataforma]
             texto = (f"🛍️ <b>{html.escape(a.name)}</b>\n💶 <b>{a.precio:.2f} €</b> · {plat}"

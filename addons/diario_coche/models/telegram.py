@@ -4,6 +4,9 @@ from odoo import models
 class Telegram(models.AbstractModel):
     _inherit = "conectores.telegram"
 
+    def _apps(self):
+        return {**super()._apps(), "coche": "Coche"}
+
     def _boton_co(self, cb, args):
         """co:hecho:<id> / co:pospon:<id> (avisos de mantenimiento)."""
         accion, ident = (args + [None, None])[:2]

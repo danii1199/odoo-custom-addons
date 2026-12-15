@@ -7,7 +7,7 @@ from odoo import http
 from odoo.http import request
 
 from ..models.conectores import ConectorError
-from .web import exigir, valores, volver
+from .web import exigir, intentar, leer_texto, registro, valores, volver
 
 URL = "/ajustes-automatizacion"
 GRUPO = "base.group_system"
@@ -28,9 +28,13 @@ class AjustesWeb(http.Controller):
     def ajustes(self, **kw):
         env = exigir_ajustes()
         cfg = env["conectores.config"].sudo()
+        bots, apps = env["conectores.bot"].search([]), env["conectores.telegram"]._apps()
+        con_bot = set().union(*(b.lista_apps() for b in bots))
         return request.render("conectores.web_ajustes", valores(
             secretos=[(nombre, bool(cfg.valor(clave))) for clave, nombre in SECRETOS],
             envios_activos=cfg.envios_activos(),
+            bots=bots, apps_telegram=apps, en_general=", ".join([n for k, n in apps.items() if k not in con_bot] + ["lo demás"]),
+            bot_general=bool(cfg.valor("telegram_bot_token")),
             base_url=env["ir.config_parameter"].sudo().get_str("web.base.url"),
             worker=env["conectores.worker"].sudo().salud(), n8n=env["conectores.n8n"].sudo().salud(),
             # Para los ajustes que añaden los módulos (parámetros del sistema)
@@ -42,6 +46,38 @@ class AjustesWeb(http.Controller):
         activos = post.get("envios_activos") == "1"
         env["ir.config_parameter"].sudo().set_str("conectores.envios_activos", "1" if activos else "0")
         return volver(URL, f"Envíos {'activados' if activos else 'desactivados'} en esta base")
+
+    # ── Bots de Telegram añadidos por el usuario y qué apps los usan ──
+    @http.route([URL + "/bot/nuevo", URL + "/bot/<int:ident>"], type="http", auth="public", methods=["POST"], website=True)
+    def bot(self, ident=None, **post):
+        env = exigir_ajustes()
+        bot = registro(env, "conectores.bot", ident) if ident else None
+        apps = request.httprequest.form.getlist("apps")
+        token = leer_texto(post.get("token"), 200)
+
+        def guardar():
+            if not bot:
+                return env["conectores.bot"].anadir(token, apps)
+            if token:
+                bot.poner_token(token)
+            bot.asignar(apps)
+            return bot
+        return intentar(URL, guardar, lambda b: f"✅ Bot guardado: {b.name}")
+
+    @http.route(URL + "/bot/<int:ident>/prueba", type="http", auth="public", methods=["POST"], website=True)
+    def bot_prueba(self, ident, **post):
+        env = exigir_ajustes()
+        bot = registro(env, "conectores.bot", ident)
+        ok = bot.hablar().enviar("👋 Prueba desde el sitio web: este bot funciona.")
+        return volver(URL, f"✅ {bot.name}: mensaje de prueba enviado" if ok else
+                      f"❌ {bot.name} no puede escribirte: ábrelo en Telegram y pulsa «Iniciar»")
+
+    @http.route(URL + "/bot/<int:ident>/borrar", type="http", auth="public", methods=["POST"], website=True)
+    def bot_borrar(self, ident, **post):
+        env = exigir_ajustes()
+        bot = registro(env, "conectores.bot", ident)
+        nombre = bot.name
+        return intentar(URL, bot.quitar, f"Bot quitado: {nombre} (sus apps usan el general)")
 
     @http.route(URL + "/telegram/prueba", type="http", auth="public", methods=["POST"], website=True)
     def telegram_prueba(self, **post):

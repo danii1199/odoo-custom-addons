@@ -5,7 +5,7 @@
                    "y una tarjeta por proyecto instalado (Rutifuerta, Dead by Daylight, Overwatch, Apachas y los de automatización: coche, radar y economía) con un dato "
                    "en vivo. Cada tarjeta solo aparece si el módulo está instalado y el usuario tiene acceso. Apartados "
                    "«Personal» (/personal, con su propio grupo: Rutifuerta, coche y solicitudes de Instagram) y «Juegos» (/juegos, para todos: Dead by Daylight y Overwatch).",
-    "version": "20.0.1.12.1",
+    "version": "20.0.1.12.2",
     "category": "Website",
     "author": "danii1199",
     "license": "LGPL-3",

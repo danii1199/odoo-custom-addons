@@ -8,7 +8,7 @@
                    "navegador y avisos por Telegram (conectores). Web /radar (solo con el grupo) con una pestaña por "
                    "parte, para gestionarlo todo desde el móvil. Junta los antiguos rastreador_precios, segunda_mano y "
                    "radar_conciertos (scripts/fusionar.py).",
-    "version": "20.0.2.5.0",
+    "version": "20.0.2.5.1",
     "category": "Productivity",
     "author": "danii1199",
     "license": "LGPL-3",

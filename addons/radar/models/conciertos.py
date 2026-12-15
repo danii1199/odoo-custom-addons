@@ -188,7 +188,7 @@ class Evento(models.Model):
             fuente.write({"ultima_revision": fields.Datetime.now(), "ultimo_error": "; ".join(sorted(set(errores)))[:250] or False})
         for e in nuevos:
             e._anotar(f"Detectado ({dict(ESTADOS)[e.estado]})")
-            e.env["conectores.telegram"].enviar(e._texto(f"🎤 <b>Nueva fecha de {html.escape(e.artista_id.name)}</b>"), [
+            e.env["conectores.telegram"].con_bot("radar").enviar(e._texto(f"🎤 <b>Nueva fecha de {html.escape(e.artista_id.name)}</b>"), [
                 [("👀 Vigilar", f"rc:v:{e.id}")] * e.vigilable() + [("🙈 Ignorar", f"rc:i:{e.id}")],
                 [("Abrir", e.url)] if e.url else []])
         return nuevos
@@ -219,7 +219,7 @@ class Evento(models.Model):
         for e in self:
             # Aviso 30 minutos antes de que abra la venta
             if e.venta_inicio and not e.aviso_previo and ahora <= e.venta_inicio <= ahora + timedelta(minutes=30):
-                e.env["conectores.telegram"].enviar(e._texto("⏰ <b>¡La venta abre en menos de 30 minutos!</b>"),
+                e.env["conectores.telegram"].con_bot("radar").enviar(e._texto("⏰ <b>¡La venta abre en menos de 30 minutos!</b>"),
                                                     [[("Ir a la venta", e.url)]] if e.url else None)
                 e.aviso_previo = True
             try:
@@ -239,7 +239,7 @@ class Evento(models.Model):
             if destino != antes:
                 e._anotar(f"{dict(ESTADOS)[antes]} → {dict(ESTADOS)[destino]}")
             if aviso:
-                e.env["conectores.telegram"].enviar(e._texto(aviso), [[("🎟️ Ir a comprar", e.url)]] if e.url else None)
+                e.env["conectores.telegram"].con_bot("radar").enviar(e._texto(aviso), [[("🎟️ Ir a comprar", e.url)]] if e.url else None)
 
     @api.model
     def _transicion(self, antes, nuevo):

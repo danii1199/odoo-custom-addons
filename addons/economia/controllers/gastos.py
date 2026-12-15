@@ -97,7 +97,7 @@ class GastosWeb(http.Controller):
         def guardar():
             cat = _categoria(env, post.get("categoria_id"))
             vals = {"categoria_id": cat.id or False, "nota": leer_texto(post.get("nota"), 300) or False}
-            if m.origen == "manual":
+            if m.origen in ("manual", "aviso"):
                 importe = abs(leer_numero(post.get("importe")))
                 if not importe:
                     raise ValueError("pon el importe")

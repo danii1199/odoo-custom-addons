@@ -287,7 +287,7 @@
                                 <t t-out="fecha(m.fecha)"/>
                                 <t t-if="m.cuenta_id"> · <t t-out="m.cuenta_id.banco"/> · <t t-out="m.cuenta_id.name"/></t>
                                 · <t t-out="m.categoria_id.display_name or 'Sin categoría'"/>
-                                <t t-if="m.origen == 'manual'"> · ✍ a mano</t>
+                                <t t-if="m.origen == 'manual'"> · ✍ a mano</t><t t-if="m.origen == 'aviso'"> · 📲 aviso</t>
                                 <t t-if="m.recibo_id"> · 🔁 <t t-out="m.recibo_id.name"/></t>
                             </small>
                             <small t-if="m.contraparte and m.contraparte not in m.concepto" t-out="m.contraparte"/>
@@ -307,7 +307,7 @@
                                     </select></label>
                                 <label>Y a partir de ahora, si el concepto contiene
                                     <input type="text" name="regla" maxlength="80" placeholder="(opcional) p. ej. MERCADONA"/></label>
-                                <t t-if="m.origen == 'manual'">
+                                <t t-if="m.origen in ('manual', 'aviso')">
                                     <label>Importe (€) <input type="text" name="importe" inputmode="decimal" t-att-value="decimal_campo(abs(m.importe))"/></label>
                                     <label>Concepto <input type="text" name="concepto" maxlength="300" t-att-value="m.concepto"/></label>
                                     <label>Fecha <input type="date" name="fecha" t-att-value="m.fecha"/></label>
@@ -489,6 +489,13 @@
     <!-- ════════ Ajustes en /ajustes-automatizacion (solo administradores) ════════ -->
     <template id="web_ajustes_economia" inherit_id="conectores.web_ajustes" name="Economía: ajustes">
         <xpath expr="//div[@id='cx_ajustes_modulos']" position="inside">
+            <section class="cx-bloque">
+                <h2>📲 Economía: avisos del móvil</h2>
+                <t t-set="movil_token" t-value="parametro('economia.avisos_huella')"/>
+                <p>Estado: <span t-att-class="'cx-etiqueta ' + (movil_token and 'cx-verde' or 'cx-ambar')" t-out="movil_token and 'Token creado' or 'Sin conectar'"/></p>
+                <p class="cx-suave">Dirección para la app del móvil: <code class="eco-url" t-out="(base_url or '') + '/economia/aviso-movil'"/></p>
+                <a href="/economia/avisos" class="cx-boton cx-boton-mini">Token y pasos para conectarlo</a>
+            </section>
             <section class="cx-bloque">
                 <h2>🏦 Economía: bancos (Enable Banking)</h2>
                 <t t-set="eb_configurado" t-value="request.env['economia.banco'].sudo().configurado()"/>

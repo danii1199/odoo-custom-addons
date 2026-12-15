@@ -99,7 +99,7 @@ addons/                extra-addons: cada carpeta es un módulo (nombre técnico
 - Los módulos que avisan por Telegram, hacen scraping o usan n8n dependen de `conectores` y usan
   `env["conectores.telegram"|"conectores.worker"|"conectores.n8n"]`. Secretos y direcciones llegan por variables de
   entorno del despliegue (nunca en el repo). Botones de Telegram: `_boton_<prefijo>` en un `_inherit` de
-  `conectores.telegram` (prefijos usados: co, rc, cu; gm va a n8n).
+  `conectores.telegram` (prefijos usados: co, rc, cu, ec; gm va a n8n); una app puede tener su bot (`con_bot`).
 - El worker y los flujos de n8n son **otro entorno** con su propio contrato: no se editan desde este repo.
 - Tests sin red con `odoo.addons.conectores.tests.comun.simular`. En la base de pruebas, envíos apagados
   (`conectores.envios_activos` = 0).

@@ -1,1 +1,1 @@
-from . import banco, cuentas, cuotas, movimientos, recibos, telegram, website
+from . import avisos, banco, cuentas, cuotas, movimientos, recibos, telegram, website

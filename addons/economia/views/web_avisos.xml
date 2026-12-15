@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Economía → Avisos (controllers/avisos.py): lo que hay que revisar, qué app es de qué cuenta y cómo conectar el móvil. -->
+<odoo>
+    <template id="web_avisos" name="Economía: avisos">
+        <t t-call="conectores.web_pagina" titulo="'Avisos'" acento="acento"
+           subtitulo="'Los avisos de tus bancos en el móvil, convertidos en movimientos'">
+            <section t-if="token" class="cx-bloque">
+                <h2>🔑 Token del móvil</h2>
+                <p class="cx-suave">Cópialo ahora en la app del móvil: no se vuelve a enseñar. El anterior ya no vale.</p>
+                <p><code class="eco-url" t-out="token"/></p>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>🤔 Por revisar</h2>
+                <ul t-if="lista" class="cx-lista">
+                    <li t-foreach="lista" t-as="a" class="cx-fila">
+                        <div class="cx-fila-principal"><span t-out="a.texto"/>
+                            <small><t t-out="fecha(a.fecha)"/> · <t t-out="a.cuenta_id.banco or a.app_id.name"/></small></div>
+                        <form t-att-action="'/economia/aviso/%s' % a.id" method="post" class="cx-formulario">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label>Importe (€) <input type="text" name="importe" inputmode="decimal" t-att-value="a.importe and decimal_campo(abs(a.importe))"/></label>
+                            <label>Concepto <input type="text" name="concepto" maxlength="300" t-att-value="a.concepto"/></label>
+                            <label class="cx-ancho">Hacer siempre lo mismo si el aviso contiene
+                                <input type="text" name="regla" maxlength="80" placeholder="(opcional) unas palabras del aviso"/></label>
+                            <div class="cx-acciones">
+                                <button type="submit" name="accion" value="gasto" class="cx-boton">Gasto</button>
+                                <button type="submit" name="accion" value="ingreso" class="cx-boton">Ingreso</button>
+                                <button type="submit" name="accion" value="ignorar" class="cx-boton cx-boton-borde">Ignorar</button>
+                            </div>
+                        </form>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Nada por revisar.</p>
+            </section>
+
+            <section class="cx-bloque">
+                <h2>📱 Apps de tus bancos</h2>
+                <p class="cx-suave">Cuando una app manda su primer aviso aparece aquí. Hasta que le pongas una cuenta, solo se
+                    guarda su nombre, no lo que decía.</p>
+                <ul t-if="apps" class="cx-lista">
+                    <li t-foreach="apps" t-as="p" t-att-class="'cx-fila' + (p.estado == 'ignorada' and ' cx-hecho' or '')">
+                        <div class="cx-fila-principal"><span t-out="p.name"/>
+                            <small><t t-out="p.paquete"/><t t-if="p.ultimo"> · último: <t t-out="fecha(p.ultimo, True)"/></t></small></div>
+                        <form t-att-action="'/economia/app/%s' % p.id" method="post" class="cx-formulario">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <label>Sus avisos van a
+                                <select name="cuenta_id">
+                                    <option value="">(elige la cuenta)</option>
+                                    <option t-foreach="cuentas" t-as="k" t-att-value="k.id" t-out="'%s · %s' % (k.banco, k.name)"
+                                            t-att-selected="(k == p.cuenta_id) or None"/>
+                                    <option value="ignorar" t-att-selected="(p.estado == 'ignorada') or None">Ignorar esta app</option>
+                                </select></label>
+                            <div class="cx-acciones"><button type="submit" class="cx-boton cx-boton-mini">Guardar</button></div>
+                        </form>
+                    </li>
+                </ul>
+                <p t-else="" class="cx-vacio">Todavía no ha llegado ningún aviso.</p>
+                <p t-if="not cuentas" class="cx-suave mt-2">Antes crea la cuenta de cada banco en <a href="/economia/cuentas">Cuentas</a>,
+                    con «Con extractos del banco».</p>
+            </section>
+
+            <details class="cx-bloque" t-att-open="(token or not con_token) or None">
+                <summary>⚙ Conectar el móvil (Android)</summary>
+                <ol>
+                    <li>Instala <a href="https://f-droid.org/packages/life.andre.message487/" target="_blank" rel="noopener">Message487</a>
+                        (código abierto) y ten Tailscale encendido.</li>
+                    <li>En <b>Connection</b>, pon en «Webhook URL»: <code class="eco-url" t-out="url_movil"/></li>
+                    <li>Crea el token aquí abajo y cópialo en «Webhook token». Guarda y pulsa «Send test».</li>
+                    <li>En <b>Sources</b>, da permiso para leer notificaciones y marca <b>solo las apps de tus bancos</b>. No actives los SMS.</li>
+                    <li>Cuando llegue el primer aviso de cada banco, ponle su cuenta en «Apps de tus bancos».</li>
+                </ol>
+                <p class="cx-suave">Si el móvil está sin Tailscale, el aviso espera y se vuelve a intentar. Los códigos de verificación y la
+                    publicidad se descartan al llegar, sin guardarse.</p>
+                <form action="/economia/avisos/token" method="post" class="cx-acciones"
+                      t-att-onsubmit="con_token and &quot;return confirm('El token actual dejará de valer y habrá que poner el nuevo en el móvil. ¿Seguir?')&quot; or None">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <button type="submit" class="cx-boton" t-out="con_token and 'Cambiar el token' or 'Crear el token'"/>
+                </form>
+            </details>
+
+            <section class="cx-bloque">
+                <h2>✈️ Telegram</h2>
+                <p t-if="bot_propio" class="cx-suave">Escríbele al bot de Economía «5 café» o «+20 Lola» para apuntar efectivo.</p>
+                <p t-else="" class="cx-suave">Economía aún no tiene bot propio: los avisos salen por el general y el efectivo se apunta en
+                    <a href="/economia/movimientos">Movimientos</a>. Añádele uno en <a href="/ajustes-automatizacion">Ajustes</a>.</p>
+                <form action="/economia/avisos/resumen" method="post" class="cx-formulario">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label class="cx-casilla cx-ancho"><input type="checkbox" name="resumen_noche" value="1" t-att-checked="resumen_noche or None"/>
+                        Resumen cada noche (con el bot de Economía)</label>
+                    <div class="cx-acciones"><button type="submit" class="cx-boton cx-boton-mini">Guardar</button></div>
+                </form>
+            </section>
+
+            <section t-if="reglas" class="cx-bloque">
+                <h2>Lo que ya sé</h2>
+                <ul class="cx-lista">
+                    <li t-foreach="reglas" t-as="r" class="cx-fila">
+                        <div class="cx-fila-principal"><span>«<t t-out="r.texto"/>»</span>
+                            <small t-out="dict(acciones).get(r.accion)"/></div>
+                        <t t-call="conectores.web_borrar" accion="'/economia/aviso/regla/%s/borrar' % r.id"/>
+                    </li>
+                </ul>
+            </section>
+        </t>
+    </template>
+</odoo>

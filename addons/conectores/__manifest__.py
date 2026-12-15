@@ -4,7 +4,7 @@
     "description": "Base común de los módulos de automatización: enviar avisos por Telegram (texto, foto, documento, "
                    "botones), recibir los botones pulsados (webhook de Telegram) y repartirlos, llamar al worker "
                    "Python/Playwright y a los webhooks de n8n, y el marco común de sus páginas web (entradas en el menú del sitio) y sus ajustes en /ajustes-automatizacion. Los secretos llegan por variables de entorno.",
-    "version": "20.0.1.6.1",
+    "version": "20.0.1.7.0",
     "category": "Productivity",
     "author": "danii1199",
     "license": "LGPL-3",

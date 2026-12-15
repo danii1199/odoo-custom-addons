@@ -107,7 +107,7 @@ class Producto(models.Model):
                  f"Ahora <b>{self.precio_actual:.2f} €</b> (objetivo {self.precio_objetivo:.2f} €) en {html.escape(self.tienda or '')}"
                  + ("" if self.disponible else " · ⚠️ puede que no esté disponible")
                  + (f"\n{html.escape(self.analisis)}" if self.analisis else ""))
-        if self.env["conectores.telegram"].enviar(texto, [[("Abrir en la tienda", self.url)]]):
+        if self.env["conectores.telegram"].con_bot("radar").enviar(texto, [[("Abrir en la tienda", self.url)]]):
             self.avisado = True
         self.env["conectores.n8n"].evento("precio_objetivo", {
             "producto": self.name, "url": self.url, "precio": self.precio_actual, "objetivo": self.precio_objetivo,

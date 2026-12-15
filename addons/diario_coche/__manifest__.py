@@ -5,7 +5,7 @@
                    "del consumo real de lleno a lleno y del coste por kilómetro. Historial y calendario de mantenimiento "
                    "(neumáticos, aceite, filtros, pastillas, seguro, ITV) con próxima fecha y kilometraje, y avisos por "
                    "Telegram 30 días o 1.000 km antes de cada vencimiento. Web /coche (solo con el grupo) para gestionarlo todo desde el móvil.",
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.3.1",
     "category": "Productivity",
     "author": "danii1199",
     "license": "LGPL-3",

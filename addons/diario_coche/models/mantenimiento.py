@@ -109,7 +109,7 @@ class Mantenimiento(models.Model):
                  f"Último: {m.fecha.strftime('%d/%m/%Y')}" + (f" a {m.km:,} km".replace(",", ".") if m.km else "")
                  + (f" · {html.escape(m.taller)}" if m.taller else ""))
         botones = [[("✅ Hecho hoy", f"co:hecho:{m.id}"), ("⏰ +7 días", f"co:pospon:{m.id}")]]
-        return self.env["conectores.telegram"].enviar(texto, botones)
+        return self.env["conectores.telegram"].con_bot("coche").enviar(texto, botones)
 
     @api.model
     def _cron_avisos(self):

@@ -135,6 +135,8 @@ class Cuenta(models.Model):
     huella = fields.Char(readonly=True, copy=False)
     ultima_sincronizacion = fields.Datetime(readonly=True)
     ultimo_error = fields.Char(readonly=True)
+    ultimo_extracto = fields.Datetime(readonly=True)
+    recordado_extracto = fields.Char(readonly=True, help="Mes (AAAA-MM) en que ya se recordó subir el extracto")
     movimiento_ids = fields.One2many("economia.movimiento", "cuenta_id", "Movimientos")
 
     _uid_unico = models.Constraint("UNIQUE (uid)", "Esa cuenta del banco ya está dada de alta")
@@ -189,6 +191,7 @@ class Cuenta(models.Model):
         nuevos = self.env["economia.movimiento"]._desde_extracto(self, filas)
         if saldo is not None and self.modo != "api":
             self.poner_saldo(saldo)
+        self.ultimo_extracto = fields.Datetime.now()
         return {"leidos": len(filas), "nuevos": len(nuevos), "saldo": saldo}
 
     @api.model
@@ -207,6 +210,22 @@ class Cuenta(models.Model):
                 deshacer(self.env)
 
     @api.model
+    def _recordar_extractos(self, hoy):
+        """Una vez al mes, por Telegram: las cuentas con extractos a las que este mes no se les ha subido ninguno."""
+        inicio, mes = hoy.replace(day=1), f"{hoy:%Y-%m}"
+        faltan = self.search([("modo", "=", "extracto"), ("activa", "=", True)]).filtered(
+            lambda c: c.recordado_extracto != mes and c.create_date.date() < inicio
+            and not (c.ultimo_extracto and c.ultimo_extracto.date() >= inicio))
+        if not faltan:
+            return
+        base = self.env["ir.config_parameter"].sudo().get_str("web.base.url") or ""
+        texto = ("📄 Toca subir el extracto del mes pasado para cuadrar lo que falte:\n"
+                 + "\n".join(f"· {html.escape(c.banco)} · {html.escape(c.name)}" for c in faltan))
+        if self.env["conectores.telegram"].con_bot("economia").enviar(
+                texto, [[("Subir extracto", f"{base}/economia/cuentas")]] if base.startswith("https") else None):
+            faltan.recordado_extracto = mes
+
+    @api.model
     def _avisar_caducidad(self, hoy):
         """Aviso por Telegram una semana antes de que caduque el permiso con un banco (o al caducar)."""
         base = self.env["ir.config_parameter"].sudo().get_str("web.base.url") or ""
@@ -219,7 +238,7 @@ class Cuenta(models.Model):
             else:
                 texto = (f"🏦 <b>{html.escape(c.name)}</b>: el permiso para leer tus cuentas caduca en {max(c.dias_restantes, 0)} "
                          "días. Renuévalo desde Economía → Cuentas.")
-            if self.env["conectores.telegram"].enviar(texto, [[("Renovar", f"{base}/economia/cuentas")]] if base.startswith("https") else None):
+            if self.env["conectores.telegram"].con_bot("economia").enviar(texto, [[("Renovar", f"{base}/economia/cuentas")]] if base.startswith("https") else None):
                 c.avisado_caducidad = True
 
 
@@ -247,7 +266,8 @@ class Diario(models.AbstractModel):
         pasos = (("saldos", lambda: self.env["economia.cuenta"].search([("activa", "=", True)])._apuntar_saldo()),
                  ("recibos", lambda: self.env["economia.recibo"]._avisar(hoy)),
                  ("presupuesto", lambda: self.env["economia.categoria"]._avisar_presupuesto(hoy)),
-                 ("permisos", lambda: self.env["economia.cuenta"]._avisar_caducidad(hoy)))
+                 ("permisos", lambda: self.env["economia.cuenta"]._avisar_caducidad(hoy)),
+                 ("extractos", lambda: self.env["economia.cuenta"]._recordar_extractos(hoy)))
         for nombre, paso in pasos:
             try:
                 paso()

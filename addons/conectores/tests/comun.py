@@ -6,10 +6,11 @@ from unittest.mock import patch
 @contextmanager
 def simular(env, worker=None, n8n_ok=True):
     """Captura lo que se mandaría a Telegram y n8n; `worker(ruta, datos)` hace de worker."""
-    enviados = {"telegram": [], "n8n": []}
+    enviados = {"telegram": [], "n8n": [], "bots": []}   # bots: por cuál salió cada mensaje de "telegram"
 
     def api(self, metodo, datos=None, archivos=None):
         enviados["telegram"].append((metodo, datos, archivos))
+        enviados["bots"].append(self.env.context.get("telegram_bot") or "")
         return {"message_id": len(enviados["telegram"])}
 
     def webhook(self, ruta, datos, timeout=20):

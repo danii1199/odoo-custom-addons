@@ -92,5 +92,5 @@ class Recibo(models.Model):
             cuando = "hoy" if dias == 0 else "mañana" if dias == 1 else f"en {dias} días"
             texto = (f"🔁 <b>{html.escape(r.name)}</b>: te cobran {euros(r.importe)} {cuando}"
                      + (f" en {html.escape(r.cuenta_id.name)}" if r.cuenta_id else "") + ".")
-            if self.env["conectores.telegram"].enviar(texto):
+            if self.env["conectores.telegram"].con_bot("economia").enviar(texto):
                 r.avisado_para = r.proxima_fecha

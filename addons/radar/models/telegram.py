@@ -4,6 +4,9 @@ from odoo import models
 class Telegram(models.AbstractModel):
     _inherit = "conectores.telegram"
 
+    def _apps(self):
+        return {**super()._apps(), "radar": "Radar"}
+
     def _boton_rc(self, cb, args):
         """rc:v:<id> vigilar / rc:i:<id> ignorar (avisos de fechas nuevas del radar)."""
         accion, ident = (args + [None, None])[:2]

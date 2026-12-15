@@ -11,3 +11,6 @@ access_movimiento,Economía: movimientos,economia.movimiento,economia.group_user
 access_categoria,Economía: categorías,economia.categoria,economia.group_user,crud,
 access_regla,Economía: reglas,economia.regla,economia.group_user,crud,
 access_recibo,Economía: recibos,economia.recibo,economia.group_user,crud,
+access_app,Economía: apps de los bancos,economia.app,economia.group_user,crud,
+access_aviso,Economía: avisos por revisar,economia.aviso,economia.group_user,crud,
+access_aviso_regla,Economía: reglas de avisos,economia.aviso.regla,economia.group_user,crud,

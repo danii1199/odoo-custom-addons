@@ -6,6 +6,7 @@ Tu economía, dentro del apartado Personal del sitio web (`/economia`, solo con 
   **solo lectura**: nadie puede mover dinero desde aquí); también se pueden subir extractos (Excel, CSV o Norma 43)
   o llevar cuentas a mano (efectivo, hucha).
 - **Movimientos** por categoría, con reglas que aprenden, y gastos e ingresos apuntados a mano.
+- **Avisos**: las notificaciones de tus bancos en el móvil (Android) se apuntan solas; las dudosas, a un toque.
 - **Recibos y suscripciones** propias con aviso antes de cada cobro, y **presupuesto** mensual con aviso al pasarse.
 - **Cuotas compartidas** (antes su propio módulo): cuotas mensuales y recordatorios de Bizum por WhatsApp (n8n + WAHA).
 

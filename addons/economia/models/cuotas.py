@@ -197,7 +197,7 @@ class Cuota(models.Model):
                     c.write({**vals, "recordatorios": c.recordatorios + (1 if tipo == "recordatorio" else 0)})
                 enviadas |= cuotas
         if not ok:
-            self.env["conectores.telegram"].enviar(
+            self.env["conectores.telegram"].con_bot("economia").enviar(
                 f"⚠️ <b>Cuotas</b>: n8n no aceptó {len(mensajes)} WhatsApp ({tipo}). Revisa n8n y WAHA; "
                 "se reintentará en la próxima pasada.")
         return enviadas
@@ -244,7 +244,7 @@ class Cuota(models.Model):
             topadas.write({"detenida": True})
             lineas = "\n".join(f"• {html.escape(c.participante_id.name)}: {html.escape(c.suscripcion_id.name)} "
                                f"({nombre_mes(c.mes)}, {c.importe:.2f} €)" for c in topadas)
-            self.env["conectores.telegram"].enviar(
+            self.env["conectores.telegram"].con_bot("economia").enviar(
                 f"🛑 <b>Cuotas: {TOPE_RECORDATORIOS} recordatorios sin pagar</b>. Paro los WhatsApps de:\n{lineas}\n"
                 "Habla con ellos tú; «Reanudar» en Odoo vuelve a empezar.",
                 [[(f"✅ {c.participante_id.name} pagó", f"cu:p:{c.id}")] for c in topadas[:10]])
@@ -260,7 +260,7 @@ class Cuota(models.Model):
             lineas = "\n".join(f"• {html.escape(c.participante_id.name)} · {html.escape(c.suscripcion_id.name)} · "
                                f"{c.importe:.2f} € · {c.recordatorios} recordatorios" + (" · 🛑 parado" if c.detenida else "")
                                for c in pendientes[:30])
-            self.env["conectores.telegram"].enviar(
+            self.env["conectores.telegram"].con_bot("economia").enviar(
                 f"💸 <b>Cuotas pendientes ({len(pendientes)})</b>\n{lineas}", [
                     [(f"✅ {c.participante_id.name} ({c.suscripcion_id.name})", f"cu:p:{c.id}")]
                     for c in pendientes[:10]], silencioso=True)

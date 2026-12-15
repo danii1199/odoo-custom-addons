@@ -86,6 +86,22 @@ class Telegram(models.AbstractModel):
     _name = "conectores.telegram"
     _description = "Conectores: Telegram"
 
+    # ── Varios bots: el general (despliegue) y los que el usuario añade en la web (conectores.bot) ──
+    @api.model
+    def _apps(self):
+        """{clave: nombre} de las apps que mandan mensajes, para elegirles bot. Cada una añade la suya y envía con
+        `con_bot(clave)`."""
+        return {}
+
+    @api.model
+    def bot_propio(self, app):
+        return bool(self.env["conectores.bot"].de_app(app))
+
+    @api.model
+    def con_bot(self, app):
+        """Este modelo, pero hablando por el bot de la app; si no tiene, por el general."""
+        return self.with_context(telegram_bot=self.env["conectores.bot"].de_app(app).id)
+
     @api.model
     def _teclado(self, botones):
         if not botones:
@@ -101,9 +117,10 @@ class Telegram(models.AbstractModel):
     @api.model
     def _api(self, metodo, datos=None, archivos=None):
         cfg = self.env["conectores.config"]
-        token = cfg.valor("telegram_bot_token")
+        bot = self.env.context.get("telegram_bot")
+        token = self.env["conectores.bot"].sudo().browse(bot).token() if bot else cfg.valor("telegram_bot_token")
         if not token:
-            _log.warning("Telegram sin TELEGRAM_BOT_TOKEN: no se envía %s", metodo)
+            _log.warning("Telegram sin token (bot %s): no se envía %s", bot or "general", metodo)
             return False
         if not cfg.envios_activos():
             _log.info("Telegram (envíos desactivados en esta base) %s: %s", metodo, str(datos)[:300])
@@ -118,7 +135,7 @@ class Telegram(models.AbstractModel):
                 r = requests.post(url, json={k: v for k, v in (datos or {}).items() if v is not None}, timeout=20)
             res = r.json()
         except (requests.RequestException, ValueError) as e:
-            _log.warning("Telegram %s falló: %s", metodo, e)
+            _log.warning("Telegram %s falló: %s", metodo, type(e).__name__)   # el texto del error lleva el token en la URL
             return False
         if not res.get("ok"):
             _log.warning("Telegram %s: %s", metodo, res.get("description"))
@@ -165,13 +182,15 @@ class Telegram(models.AbstractModel):
         base = self.env["ir.config_parameter"].sudo().get_str("web.base.url")
         if not base.startswith("https://"):
             raise ConectorError(f"Telegram necesita HTTPS público; web.base.url es {base}")
-        res = self._api("setWebhook", {"url": f"{base}/conectores/telegram",
+        bot = self.env.context.get("telegram_bot")
+        url = f"{base}/conectores/telegram" + (f"/{bot}" if bot else "")
+        res = self._api("setWebhook", {"url": url,
                                        "secret_token": cfg.valor("telegram_webhook_secret"),
                                        "allowed_updates": ["callback_query", "message"],
                                        "drop_pending_updates": True})
         if not res:
             raise ConectorError("Telegram no aceptó el webhook (mira el log de Odoo)")
-        return f"{base}/conectores/telegram"
+        return url
 
     # ── Webhook: lo que llega de Telegram ──
     @api.model
@@ -197,6 +216,18 @@ class Telegram(models.AbstractModel):
         elif "message" in update:
             msg = update["message"]
             chat = str(msg.get("chat", {}).get("id"))
+            bot = self.env.context.get("telegram_bot")
+            if bot:   # un bot añadido: solo le habla el usuario; lo atiende `_mensaje_<app>` de la primera app suya que lo tenga
+                if chat != mio or str((msg.get("from") or {}).get("id")) != mio:
+                    return
+                texto = (msg.get("text") or "").strip()
+                for app in sorted(self.env["conectores.bot"].sudo().browse(bot).lista_apps()):
+                    if hasattr(self, f"_mensaje_{app}"):
+                        getattr(self, f"_mensaje_{app}")(texto)
+                        return
+                if texto.startswith("/start"):
+                    self.enviar("👋 Listo: por aquí te llegarán los avisos.")
+                return
             if (msg.get("text") or "").startswith("/start") or (msg.get("text") or "").startswith("/id"):
                 self.enviar(f"Tu chat id es <code>{chat}</code>.\nPonlo en TELEGRAM_CHAT_ID del .env del servidor.",
                             chat_id=chat)

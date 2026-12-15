@@ -8,7 +8,7 @@
                    "recibos y suscripciones propias con aviso antes del cobro, presupuesto mensual con aviso al "
                    "pasarse. Incluye Cuotas compartidas (antes su propio módulo): cuotas mensuales y recordatorios de "
                    "Bizum por WhatsApp (n8n + WAHA). Todo desde la web /economia (solo con el grupo).",
-    "version": "20.0.2.2.1",
+    "version": "20.0.2.3.0",
     "category": "Productivity",
     "author": "danii1199",
     "license": "LGPL-3",
@@ -24,6 +24,7 @@
         "views/menus.xml",
         "views/web_cuotas.xml",
         "views/web_economia.xml",
+        "views/web_avisos.xml",
         "data/website_menu.xml",
     ],
     "assets": {

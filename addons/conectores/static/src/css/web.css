@@ -48,7 +48,7 @@
 .cx-boton-mini { padding: .2rem .7rem; font-size: .85rem; }
 .cx-formulario { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; }
 .cx-formulario label { display: grid; gap: .2rem; font-size: .85rem; margin: 0; }
-.cx-formulario input[type=number], .cx-formulario input[type=date], .cx-formulario input[type=text],
+.cx-formulario input[type=number], .cx-formulario input[type=date], .cx-formulario input[type=text], .cx-formulario input[type=password],
 .cx-formulario input[type=url], .cx-formulario input[type=tel], .cx-formulario input[type=file],
 .cx-formulario select, .cx-formulario textarea {
     width: 100%; background: transparent; color: inherit; border: 1px solid rgba(255, 255, 255, .38); border-radius: 8px;

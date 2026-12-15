@@ -23,14 +23,35 @@ cambio allí, pídelo por el buzón del operador, no lo edites desde aquí.
   cobro; con «texto del cargo» se enlaza el cargo del banco y la fecha avanza sola.
 - **Presupuesto**: categorías (gasto/ingreso/traspaso, `data/categorias.xml` noupdate con reglas de comercios
   españoles), presupuesto mensual (aviso por Telegram al pasarse, una vez al mes) y reglas.
+- **Avisos** (`/economia/avisos`, abajo): las notificaciones de los bancos en el móvil, convertidas en movimientos.
 - **Cuotas** (lo de antes, abajo).
+
+## Avisos del móvil y bot propio (2026-12-11)
+
+El usuario quiere sus gastos casi al momento sin intermediarios (ni Enable Banking, que sigue en el módulo sin usar) y sin
+subir extractos a diario. `models/avisos.py`, `controllers/avisos.py`, `views/web_avisos.xml`, `tests/test_avisos.py`.
+- Su Android reenvía las notificaciones de las apps de sus bancos con **Message487** (F-Droid, código abierto, reintenta) a
+  `POST /economia/aviso-movil` con un token (en la base, solo su huella; se crea en la web y se ve una vez). Solo red
+  privada: desde internet da **503** (`RUTAS_REINTENTO` de `inicio_web/models/red_privada.py`), no 404, para que el móvil
+  lo reintente cuando vuelva Tailscale. Vale también un JSON o formulario simple (paquete, app, titulo, texto).
+- **Privacidad:** de una app sin cuenta asignada solo se guarda el nombre; códigos de verificación y publicidad se
+  descartan sin guardar ni registrar; un aviso dudoso se borra al resolverlo. Message487 no filtra por texto, así que
+  los códigos sí llegan a este servidor: no poner nunca el texto de un aviso en el log.
+- `leer_aviso()` es una función pura con reglas hechas **sin ejemplos reales**: al tenerlos, añadir casos al test con
+  textos inventados. Ante la duda, «por revisar» (web o botones `ec:g|i|n`), con regla opcional para la próxima vez.
+- Cuando llega el extracto (o el banco por API), el movimiento del aviso **se confirma** en vez de duplicarse
+  (`_confirmar_aviso`: mismo importe, hasta `DIAS_AVISO`). En cuentas con extractos, un aviso mueve el saldo.
+- Un traspaso entre cuentas propias avisado por los dos bancos sale como gasto y como ingreso: se le pone la categoría traspaso.
+- **Bot propio** (`con_bot("economia")`; lo añade el usuario en `/ajustes-automatizacion`; sin él, el general): «5 café» / «+20 Lola»
+  apunta efectivo (`_mensaje_economia`), /resumen, resumen de la noche (`cron_resumen`, se apaga en la web) y
+  recordatorio mensual de extractos (`_recordar_extractos`). Los dos primeros y el resumen solo con bot propio.
 
 ## Diseño: un fondo por apartado (2026-12-10)
 
 Petición del usuario: «relacionado con economía y que cada apartado tuviese su fondo propio en relación a lo que significa».
 Resumen: pilas de monedas y hucha · Cuentas: banco y cámara acorazada · Movimientos: flechas que suben (entra) y bajan
 (sale) · Recibos: tendidos en la cuerda · Presupuesto: frascos de monedas · Cuotas: moneda en porciones · Suscripciones:
-apps que se renuevan · Mensajes: globos de WhatsApp · Envíos: aviones de papel.
+apps que se renuevan · Avisos: móviles con la notificación · Mensajes: globos de WhatsApp · Envíos: aviones de papel.
 - Los dibujos son de este módulo: los genera `scripts/fondos.py` en `static/src/fondos/` (no edites los SVG a mano) y los
   coloca `static/src/css/economia.css`, que también da a cada apartado el color de sus fichas (`--cx-panel`).
 - La página se reconoce por `data-app` de `conectores.web_pagina` (sale de la URL: `economia-cuotas-envios`). La capa

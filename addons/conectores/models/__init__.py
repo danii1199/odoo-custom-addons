@@ -1,1 +1,1 @@
-from . import conectores, panel, website, website_menu
+from . import bot, conectores, panel, website, website_menu

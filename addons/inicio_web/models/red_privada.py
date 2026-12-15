@@ -17,7 +17,7 @@ con su sesión**. Es una capa más, por debajo de los permisos de cada módulo, 
 - El menú del sitio y la portada tampoco enseñan estas entradas fuera de la red privada."""
 import ipaddress
 
-from werkzeug.exceptions import NotFound
+from werkzeug.exceptions import NotFound, ServiceUnavailable
 
 from odoo import api, models
 from odoo.exceptions import AccessDenied
@@ -33,6 +33,9 @@ RUTAS_PRIVADAS = ("/personal", "/ajustes-automatizacion", "/ajustes-automatizaci
                   "/web/webclient/", "/economia", "/economia/", "/cuotas", "/cuotas/", "/rutifuerta", "/rutifuerta/",
                   "/coche", "/coche/", "/solicitudes-ig", "/solicitudes-ig/", "/radar", "/radar/", "/precios",
                   "/precios/", "/segunda-mano", "/segunda-mano/", "/conciertos", "/conciertos/")
+# Privadas como las demás, pero desde internet dan 503 en vez de 404: las llama el móvil solo y, si en ese momento tiene
+# Tailscale apagado, un 503 hace que lo vuelva a intentar más tarde (con un 404 se rinde)
+RUTAS_REINTENTO = ("/economia/aviso-movil",)
 
 
 def desde_red_privada():
@@ -95,7 +98,7 @@ class IrHttp(models.AbstractModel):
     @classmethod
     def _pre_dispatch(cls, rule, args):
         if endpoint_privado(rule) and not desde_red_privada():
-            raise NotFound()
+            raise ServiceUnavailable() if rule.rule in RUTAS_REINTENTO else NotFound()
         return super()._pre_dispatch(rule, args)
 
 

@@ -53,9 +53,15 @@ directamente sobre el dibujo— y la franja izquierda en el móvil. Ejemplo a co
 
 ## Decisiones
 
-- **Un único bot y un único receptor de botones (Odoo)**: Telegram solo deja un webhook por bot y n8n no es
-  accesible desde internet. Los botones se reparten por prefijo del `callback_data`: `_boton_<prefijo>` en un
-  `_inherit` de `conectores.telegram` (co = coche, rc = radar · conciertos, cu = cuotas de economia) o reenvío a n8n (`REENVIOS_N8N`: gm → flujo de Gmail).
+- **Un bot general (despliegue) y los que añada el usuario** (petición suya, 2026-12-11: gestionar desde la web «este bot va
+  para este módulo»), y un único receptor (Odoo): n8n no es accesible desde internet. `models/bot.py` (`conectores.bot`) y
+  `/ajustes-automatizacion`: pega el token, se comprueba con `getMe`, se registra su webhook `/conectores/telegram/<id>` y se
+  marcan sus apps (cada app, un solo bot). Excepción a «secretos solo del despliegue»: el token va a la base **cifrado**
+  con una clave derivada de `TELEGRAM_WEBHOOK_SECRET` y nunca se vuelve a enseñar; si ese secreto cambia, se vuelven a pegar.
+  Una app entra en la lista con `_apps()` y envía con `con_bot("<clave>").enviar(…)` (sin bot, sale por el general). Lo que el
+  usuario **escribe** al bot llega a `_mensaje_<clave>(texto)`. Ejemplo: `economia`. No registrar la URL de la API (lleva el token).
+- Los botones se reparten por prefijo del `callback_data`: `_boton_<prefijo>` en un `_inherit` de `conectores.telegram`
+  (co = coche, rc = radar · conciertos, cu y ec = economia) o reenvío a n8n (`REENVIOS_N8N`: gm → flujo de Gmail).
 - Solo se aceptan botones del chat configurado (`TELEGRAM_CHAT_ID`). `/start` o `/id` al bot devuelve el chat id.
 - Secretos y direcciones solo del despliegue (repo público: nada de nombres de red aquí). Los secretos se leen con
   `secreto(NOMBRE)` (models/conectores.py): primero el archivo de `NOMBRE_FILE` (secrets de Docker en /run/secrets/,

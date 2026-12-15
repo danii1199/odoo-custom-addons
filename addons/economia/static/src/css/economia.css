@@ -21,6 +21,10 @@ html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-movimientos]) {
 html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-recibos]) {
     --fz-base: #5f3a63; --fz-barra: #452847; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/recibos.svg"); }
 .cx-app[data-app^=economia-recibos] { --cx-panel: #44264a; }
+/* Avisos: los móviles con la notificación del banco */
+html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-avisos]) {
+    --fz-base: #34418a; --fz-barra: #252f66; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/avisos.svg"); }
+.cx-app[data-app^=economia-avisos] { --cx-panel: #232c60; }
 /* Presupuesto: la despensa de frascos de monedas */
 html[lang] body:has(#wrapwrap .cx-app[data-app^=economia-presupuesto]) {
     --fz-base: #73482a; --fz-barra: #50301a; --fz-posicion: center; --fz-imagen: url("/economia/static/src/fondos/presupuesto.svg"); }

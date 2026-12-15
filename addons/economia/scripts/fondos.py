@@ -242,7 +242,26 @@ def envios():
     svg("envios", "#2b6d96", c)
 
 
+def avisos():
+    """Móviles que avisan: la notificación del banco sale de la pantalla con su moneda."""
+    def movil(x, y, giro, e, llega):
+        c = rect(-74, -150, 148, 300, "#1d2030", 24) + rect(-64, -138, 128, 276, "#8fa4e8", 16) + rect(-18, -130, 36, 8, "#1d2030", 4)
+        c += "".join(rect(-50 + 36 * (k % 3), 20 + 38 * (k // 3), 26, 26, "#fff", 7, 'opacity=".35"') for k in range(9))
+        c += rect(-104, -92, 208, 76, "#00000040", 16, 'transform="translate(5 8)"') + rect(-104, -92, 208, 76, PAPEL, 16)
+        c += moneda(-70, -54, 23) + rect(-36, -72, 84, 10, "#6b6f86", 5) + rect(-36, -50, 58, 9, "#c3bfb0", 4)
+        flecha = "M70-40v-26m-11 11l11-11l11 11" if llega else "M70-66v26m-11-11l11 11l11-11"
+        c += traza(flecha, "#2f9a6c" if llega else "#d9485f", 7)
+        c += "".join(traza(f"M{s * 88} {-128 - k * 4}q{s * 14}-16 {s * 4}-34", "#f2c14e", 6) for s in (-1, 1) for k in (0,))
+        return grupo(x, y, c, giro, e)
+    c = "".join(circ(x, y, r, "none", 'stroke="#fff" stroke-width="3" opacity=".09"')
+                for x, y in ((150, 330), (1470, 420), (800, 940)) for r in (190, 260, 330, 400))
+    for x, y, g, e, llega in ((140, 330, -8, .95, False), (150, 780, 7, 1, True), (1465, 300, 8, 1, True), (1470, 760, -6, 1.05, False),
+                              (520, 935, -5, .75, True), (1070, 945, 6, .75, False)):
+        c += movil(x, y, g, e, llega)
+    svg("avisos", "#34418a", c)
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
-    for dibujo in (resumen, cuentas, movimientos, recibos, presupuesto, cuotas, suscripciones, mensajes, envios):
+    for dibujo in (resumen, cuentas, movimientos, recibos, presupuesto, cuotas, suscripciones, mensajes, envios, avisos):
         dibujo()
